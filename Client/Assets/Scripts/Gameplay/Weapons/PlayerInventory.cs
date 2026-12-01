@@ -69,10 +69,10 @@ namespace LostIsland.Combat
 
 
         [Server]
-        public bool TryPickup(ushort weaponId)
+        public bool TryPickup(WeaponDefinition weapon)
         {
-            if (database == null || !database.TryGetWeapon(weaponId, out WeaponDefinition weapon))
-                return false;
+            if (weapon == null) return false;
+               
 
             int target = -1;
 
@@ -98,7 +98,7 @@ namespace LostIsland.Combat
             if (target < 0) return false;
 
             WeaponSlot slot = this.slots[target];
-            slot.weaponId = weaponId;
+            slot.weaponId =weapon.Id;
             slot.ammo = weapon.magazineSize;
             this.slots[target] = slot;
 

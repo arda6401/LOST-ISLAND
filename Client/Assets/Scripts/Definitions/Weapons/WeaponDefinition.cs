@@ -32,5 +32,11 @@ namespace LostIsland.Weapons
         [Tooltip("Tek mermi hasarı")]
         public int damage = 10;
 
+
+        public override bool OnPickup(Player.PlayerEntity player)
+        {
+            return player.Inventory.TryPickup(this);
+        }
+
     }
 }

@@ -50,6 +50,14 @@ namespace LostIsland.Combat
                 ServerDied?.Invoke();
 
         }
+        [Server]
+        public bool TryHeal(int amount)
+        {
+            if (amount <= 0 || IsDead || current >= maxHealth) return false;
+
+            current = Mathf.Min(maxHealth, current + amount);
+            return true;
+        }
 
 
 

@@ -19,5 +19,10 @@ namespace LostIsland.Items
 
         [Header("Geçici görsel")]
         public GameObject ItemPrefab;
-    }
+
+        public virtual bool OnPickup(Player.PlayerEntity player)
+        {
+            return false;
+        }
+    } 
 }

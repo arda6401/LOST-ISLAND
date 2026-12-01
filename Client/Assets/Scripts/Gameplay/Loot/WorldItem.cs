@@ -35,13 +35,9 @@ namespace LostIsland.Items
 
         protected override bool Interact(PlayerEntity player)
         {
-            if (player.Inventory.TryPickup(itemId))
-            {
-                NetworkServer.Destroy(gameObject);
-                return true;
-            }
+           
 
-            return false;
+            return Definition.OnPickup(player);
         }
 
         [Server]
