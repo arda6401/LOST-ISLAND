@@ -10,17 +10,27 @@ namespace LostIsland.Items
     {
         public const ushort None = 0;
         [SerializeField] private List<ItemDefinition> items = new List<ItemDefinition>();
+        private static ItemDatabase instance; // todo : singleton 
+        public static ItemDatabase Instance
+        {
+            get
+            {
+                if (instance == null)
+                 {
+                    instance = Resources.Load<ItemDatabase>("ItemDatabase");
+                    if (instance == null)
+                        Debug.LogError("[ItemDatabase] ItemDatabase asset not found in Resources folder.");
+                 }
+                 return instance;
+            }
+        }
 
 
 
         public ItemDefinition Get(ushort id)
         {
             if (id == None || id > items.Count) return null;
-            foreach (ItemDefinition definition in items)
-                if (definition.Id == id)
-                    return definition;
-
-            return null;
+            return items[id - 1];
         }
         public bool TryGetWeapon(ushort id, out WeaponDefinition weapon)
         {

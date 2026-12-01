@@ -9,7 +9,7 @@ public abstract class HoldInteracttable : NetworkBehaviour
 {
     protected abstract float HoldDuration { get; }
     protected abstract bool Interact(PlayerEntity player);
-    [SyncVar] private float syncedProgress;
+    [SyncVar(hook = nameof(OnProgressChanged))] private float syncedProgress;
 
     private class Claim
     {
@@ -17,7 +17,7 @@ public abstract class HoldInteracttable : NetworkBehaviour
         public float Elapsed;
     }
     private readonly List<Claim> claims = new List<Claim>();
-    private bool done;
+    private bool done= false;
 
     protected bool IsDone => done;
     private void Reset()
@@ -43,7 +43,7 @@ public abstract class HoldInteracttable : NetworkBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-
+     Debug.Log("[HOLDINTERACTABLE:ONTRIGGER] enter...");
 
         if (!isServer || done) return;
 
@@ -99,11 +99,7 @@ public abstract class HoldInteracttable : NetworkBehaviour
 
         float dt = Time.fixedDeltaTime;
         Claim leader = claims[0];
-        /*  foreach (Claim claim in claims)
-          {
-              claim.Elapsed += dt;
-              if (claim.Elapsed > leader.Elapsed) leader = claim;
-          }*/
+        leader.Elapsed += dt;
 
         syncedProgress = duration > 0f
             ? Mathf.Clamp01(leader.Elapsed / duration)
@@ -148,6 +144,8 @@ public abstract class HoldInteracttable : NetworkBehaviour
     private void Update()
     {
         if (progressBar == null || !progressBar.IsActive()) return;
+
+        if (isServer) targetProgress = syncedProgress;
 
         float t = 1f - Mathf.Exp(-smoothSpeed * Time.deltaTime);
         displayedProgress = Mathf.Lerp(displayedProgress, targetProgress, t);

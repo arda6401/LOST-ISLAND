@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LostIsland.Items.ItemDatabase
   items:
   - {fileID: 11400000, guid: fd47bf27a7602a744b0e4125a2b3953b, type: 2}
-  - {fileID: 11400000, guid: 16be7bf7e6c38354cb721c07a23df56a, type: 2}
+  - {fileID: 11400000, guid: 55d207779917d5541afd0d1630d3828c, type: 2}
