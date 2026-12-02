@@ -142,17 +142,19 @@ namespace LostIsland.Combat
         }
 
         [Command]
-        private void CmdSwitchWeapon()
+        private void CmdSwitchWeapon(int index)
         {
-            if (slots.Count == 0) return;
+            if (index < 0 || index >= slots.Count || index == activeSlot) return;
 
-            activeSlot = (byte)((activeSlot + 1) % slots.Count);
+            activeSlot = (byte)index;
         }
+        
+        
 
         public bool TryGetWeaponById(ushort id, out WeaponDefinition weapon)
     => database.TryGetWeapon(id, out weapon);
 
-        public void RequestSwitch() => CmdSwitchWeapon();
+        public void RequestSwitch(int index) => CmdSwitchWeapon(index);
 
         #endregion
     }

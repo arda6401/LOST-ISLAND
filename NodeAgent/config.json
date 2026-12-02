@@ -1,0 +1,7 @@
+{
+    "ServerIp": "127.0.0.1",
+    "MainServerPort": 8080,
+    "ServerName": "TR-01",
+    "Port": 8081,
+    "MaxNodes": 10
+}

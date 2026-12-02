@@ -22,6 +22,7 @@ namespace LostIsland.Combat
 
 
         public bool IsDead => current <= 0;
+        public bool IsFull() => current >= maxHealth;
 
 
 

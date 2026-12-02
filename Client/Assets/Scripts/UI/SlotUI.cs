@@ -137,6 +137,6 @@ public class SlotUI : MonoBehaviour
             SlotBG.gameObject.SetActive(false);
     }
 
-    public void RequestChangeSlot() => boundInventory.RequestSwitch();
+    public void RequestChangeSlot() => boundInventory.RequestSwitch(SlotIndex -1);
 
 }
