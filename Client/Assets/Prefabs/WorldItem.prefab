@@ -58,7 +58,6 @@ MonoBehaviour:
   otherColor: {r: 0.4, g: 0.4, b: 0.4, a: 1}
   smoothSpeed: 15
   ModelRoot: {fileID: 5595715545021121819}
-  startQuantity: 1
 --- !u!135 &6605122296046706000
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -406,15 +405,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8891615099270113881, guid: 8868922ef77a111428eca94aa3920c8c, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.68
+      value: 0.99999994
       objectReference: {fileID: 0}
     - target: {fileID: 8891615099270113881, guid: 8868922ef77a111428eca94aa3920c8c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.68
+      value: 0.99999994
       objectReference: {fileID: 0}
     - target: {fileID: 8891615099270113881, guid: 8868922ef77a111428eca94aa3920c8c, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.68
+      value: 0.99999994
       objectReference: {fileID: 0}
     - target: {fileID: 8891615099270113881, guid: 8868922ef77a111428eca94aa3920c8c, type: 3}
       propertyPath: m_LocalPosition.x

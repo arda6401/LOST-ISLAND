@@ -2651,7 +2651,7 @@ MonoBehaviour:
     deliveryTimeEmaDuration: 2
   evaluationMethod: 0
   evaluationInterval: 3
-  timeInterpolationGui: 1
+  timeInterpolationGui: 0
 --- !u!4 &1549669536
 Transform:
   m_ObjectHideFlags: 0

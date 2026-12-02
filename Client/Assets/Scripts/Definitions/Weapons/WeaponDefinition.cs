@@ -1,4 +1,5 @@
 using LostIsland.Items;
+using LostIsland.Player;
 using UnityEngine;
 
 
@@ -33,9 +34,13 @@ namespace LostIsland.Weapons
         public int damage = 10;
 
 
-        public override bool OnPickup(Player.PlayerEntity player)
+        public override bool OnPickup(PlayerEntity player)
         {
             return player.Inventory.TryPickup(this);
+        }
+        public override bool CanPickup(PlayerEntity player)
+        {
+            return !player.IsDead; //?!
         }
 
     }

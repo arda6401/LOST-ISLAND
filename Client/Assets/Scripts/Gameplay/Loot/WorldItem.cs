@@ -35,19 +35,18 @@ namespace LostIsland.Items
 
         protected override bool Interact(PlayerEntity player)
         {
-           
-
+            NetworkServer.Destroy(gameObject);
             return Definition.OnPickup(player);
+        }
+        protected override bool CanInteract(PlayerEntity player)
+        {
+            return Definition.CanPickup(player);
         }
 
         [Server]
         public static WorldItem SpawnWorldItem(ushort id, int amount,Vector3 pos)
         {
-            if (!database.TryGetWeapon(id, out WeaponDefinition weapon))
-            {
-                Debug.LogError($"Cannot spawn world item: item {id} is not a weapon.");
-                return null;
-            }
+            ItemDefinition item = database.Get(id);
 
             NetworkManager networkManager = NetworkManager.singleton;
             if (networkManager == null)
@@ -65,7 +64,7 @@ namespace LostIsland.Items
             }
 
             GameObject root = Instantiate(prefab, pos, Quaternion.identity);
-            root.name = weapon.displayName;
+            root.name = item.displayName;
             WorldItem worldItem = root.GetComponent<WorldItem>();
             worldItem.Init(id, amount);
             NetworkServer.Spawn(root);

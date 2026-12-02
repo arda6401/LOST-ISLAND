@@ -9,8 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5461187195563644789}
-  - component: {fileID: 5505081211711604204}
-  - component: {fileID: 8694293408848520597}
   m_Layer: 0
   m_Name: Breaker(ShotGun)
   m_TagString: Untagged
@@ -28,26 +26,60 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.512, z: 3.084}
-  m_LocalScale: {x: 85, y: 85, z: 85}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
-  m_Children: []
+  m_Children:
+  - {fileID: 5465976342776273842}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
---- !u!33 &5505081211711604204
+--- !u!1 &4652460490426810632
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5465976342776273842}
+  - component: {fileID: 8968029236012078103}
+  - component: {fileID: 6597809028133396701}
+  m_Layer: 0
+  m_Name: Meshy_AI_Crimson_Blaster_20261129_texture
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5465976342776273842
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4652460490426810632}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.000009294118, y: 0.000008706488, z: -0.0000062353465}
+  m_LocalScale: {x: 80, y: 80, z: 80}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 5461187195563644789}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &8968029236012078103
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3276192621930304402}
+  m_GameObject: {fileID: 4652460490426810632}
   m_Mesh: {fileID: -8524547844719368960, guid: 36d4e22d4f9ffea4c8b243c68e32ad5f, type: 3}
---- !u!23 &8694293408848520597
+--- !u!23 &6597809028133396701
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3276192621930304402}
+  m_GameObject: {fileID: 4652460490426810632}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1

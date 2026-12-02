@@ -9,6 +9,7 @@ public abstract class HoldInteracttable : NetworkBehaviour
 {
     protected abstract float HoldDuration { get; }
     protected abstract bool Interact(PlayerEntity player);
+    protected virtual bool CanInteract(PlayerEntity player) => true;
     [SyncVar(hook = nameof(OnProgressChanged))] private float syncedProgress;
 
     private class Claim
@@ -51,6 +52,11 @@ public abstract class HoldInteracttable : NetworkBehaviour
         if (player == null)
         {
             Debug.Log("[WORLDITEM:ONTRİGGER] player null...");
+            return;
+        }
+        if(!CanInteract(player))
+        {
+            Debug.Log("[WORLDITEM:ONTRİGGER] CanInteract false...");
             return;
         }
 

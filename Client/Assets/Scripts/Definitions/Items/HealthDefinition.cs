@@ -15,6 +15,10 @@ namespace LostIsland.Items
             }
             return player.health.TryHeal(this.healthAmount);
         }
+        public override bool CanPickup(Player.PlayerEntity player)
+        {
+            return !player.health.IsFull();
+        }
     
     } 
 }

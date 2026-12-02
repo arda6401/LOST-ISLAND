@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 116efa71591db2240863bb07cedc57e7, type: 3}
   m_Name: Health_20
   m_EditorClassIdentifier: Assembly-CSharp::LostIsland.Items.HealthDefinition
-  Id: 0
+  Id: 3
   displayName: "E\u015Fya"
   Icon: {fileID: 0}
   maxStack: 1
