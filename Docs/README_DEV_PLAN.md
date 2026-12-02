@@ -1,11 +1,13 @@
 # LOST ISLAND — Teknik Mimari ve Geliştirme Planı
 
-**Doküman sürümü:** 2.0  
+**Doküman sürümü:** 2.1  
 **Motor:** Unity 6 + URP  
 **Ağ:** Mirror + KCP Transport  
 **Fizik ve simülasyon:** Unity Physics (Authoritative Dedicated Server)  
 **Yazılım Mimarisi:** Olay Güdümlü Mimari (Event-Driven Architecture), ScriptableObject Architecture, SOLID  
 **Geliştirme yaklaşımı:** Önce decoupled çekirdek sistemler ve oynanabilir dikey kesit (vertical slice), ardından ağ optimizasyonu ve backend
+
+> **Uygulama durumu (doküman 2.1):** Bu doküman hedef mimariyi ve alınan kararları tanımlar. Mevcut prototipte EventBus, ScriptableObject GameEvent altyapısı, merkezi ObjectPool ve projeye özel asmdef katmanları henüz uygulanmadı. Sistemler şimdilik C# eventleri, Mirror `SyncVar`/`Command`/`ClientRpc` ve doğrudan bileşen referanslarıyla çalışıyor.
 
 ---
 
@@ -251,53 +253,57 @@ Assets/_Project/Data/
 
 ## 10. Proje Klasör ve Assembly (asmdef) Yapısı
 
+Mevcut prototip tek bir Unity assembly'si içinde `Client/Assets/Scripts` altında çalışıyor; projeye özel asmdef dosyaları henüz eklenmedi. Aşağıdaki yapı mevcut klasörleri gösterir. Hedef, `Core`, `Data`, `Gameplay`, `Network` ve `UI` katmanlarını ileride ayrı asmdef'lere bölmektir.
+
 ```text
 LOST ISLAND/
 ├── Client/
 │   └── Assets/
-│       └── _Project/
-│           ├── Assemblies/                     # Bağımsız derleme birimleri
-│           │   ├── LostIsland.Core.asmdef      # EventBus, ObjectPool, Interfaces
-│           │   ├── LostIsland.Data.asmdef      # ScriptableObject tanımları
-│           │   ├── LostIsland.Gameplay.asmdef  # Player, Combat, Weapons, Loot, Zone
-│           │   ├── LostIsland.Network.asmdef   # Mirror network köprüleri
-│           │   └── LostIsland.UI.asmdef        # Reaktif HUD ve ekranlar
-│           ├── Data/                           # ScriptableObject varlıkları
-│           ├── Prefabs/                        # Karakter, silah, mermi, sandık
-│           ├── Scenes/                         # Bootstrap, Menu, Prototype_AURA01
-│           └── Scripts/
-│               ├── Core/
-│               │   ├── Events/                 # EventBus, GameEvent ScriptableObjects
-│               │   ├── Pooling/                # ObjectPool ve IPoolable
-│               │   ├── StateMachine/           # State, StateMachine taban sınıfları
-│               │   └── Interfaces/             # IDamageable, IInteractable
-│               ├── Data/                       # SO C# sınıfları
-│               ├── Player/                     # Karakter hareket, kamera, girdi
-│               ├── Combat/                     # Hasar, sağlık, zırh mantığı
-│               ├── Weapons/                    # Silah ateşleme, şarjör
-│               ├── Operators/                  # Aktif & pasif operatör sınıfları
-│               ├── Loot/                       # Sandık, yer eşyası, envanter
-│               ├── Zone/                       # AURA güvenli alan çemberi
-│               ├── Networking/                 # Mirror mesaj yöneticileri
-│               └── UI/                         # Reaktif HUD, menüler
+│       ├── Scripts/
+│       │   ├── Core/
+│       │   │   ├── Interaction/          # HoldInteracttable ve etkileşim tabanı
+│       │   │   ├── AimMath.cs
+│       │   │   ├── AimAngleCode.cs
+│       │   │   └── LocalPlayerEvents.cs
+│       │   ├── Definitions/
+│       │   │   ├── Items/                # ItemDefinition, Ammo, Health, ItemDatabase
+│       │   │   ├── Loot/                 # LootTable
+│       │   │   └── Weapons/              # WeaponDefinition
+│       │   ├── Gameplay/
+│       │   │   ├── Combat/               # Health, IDamageable, HitFlash, DeadVisual, PlayerRegistry
+│       │   │   ├── Loot/                 # WorldItem, LootChest
+│       │   │   ├── Match/                # SpectatorController
+│       │   │   ├── Player/               # Input, motor, envanter, kamera, nişan
+│       │   │   └── Weapons/              # PlayerWeapon, WeaponSlot, WeaponStats
+│       │   ├── Networking/               # NetworkBootstrap
+│       │   └── UI/                       # PlayerVitalsUI, SlotManager, SlotUI, RingZone, RoundedImage
+│       ├── _Project/Data/                # ItemDatabase dışındaki ScriptableObject varlıkları
+│       ├── Prefabs/                      # Player, Chest, WorldItem, projectile ve efekt prefab'ları
+│       ├── Scenes/                       # SampleScene ve prototip sahneleri
+│       ├── Resources/                    # ItemDatabase.asset
+│       └── Mirror/                       # Mirror + KCP paketleri
+├── Docs/
+├── NodeAgent/                            # .NET konsol paneli
+├── ControlPanel/                         # React + Vite yönetim paneli
+└── README.md
 ```
 
 ---
 
 ## 11. Geliştirme Yol Haritası (Milestones)
 
-| Aşama | Odak & Kapsam | Tamamlanma Ölçütü (Definition of Done) |
-|---|---|---|
-| **M0** | Proje Temeli, Asmdef, Git, Mirror | Unity 6 projesi, temiz katmanlı klasör yapısı ve Mirror hazır. |
-| **M1** | **Core Event & Architecture Foundation** | `EventBus`, `ScriptableObject GameEvent` sistemi ve `ObjectPool` devrede. Yeni Input System ile decoupled girdi yayını. |
-| **M2** | **Karakter Hareketi & Kamera** | İzometrik kamera ve sunucu otoriteli XZ hareketi. Giriş -> Olay -> Simülasyon döngüsü çalışıyor. |
-| **M3** | **Event-Driven Çatışma & Silah** | Hitscan atış, Object Pool ile mermiler. `IDamageable`, `OnHealthChanged`, `OnHitConfirmed` olayları ile çalışan reaktif HUD (Sıfır polling). |
-| **M4** | **Loot & Envanter Mekaniği** | Yerden eşya alma, sandık açma (`OnItemPickedUp`, `OnInventoryChanged`). Mühimmat ve silah değiştirme eventleri. |
-| **M5** | **İlk Operatör: İZ** | İZ aktif (İz Taraması) ve pasif yeteneği. Yetenek HUD'u ve eventleri (`OnAbilityCast`, `OnAbilityCooldownChanged`). |
-| **M6** | **AURA Güvenli Alanı & Maç Döngüsü** | Daralan çember, alan dışı hasar eventi, maç başlangıç ve sonuç state machine'i. |
-| **M7** | **AURA-01 Harita Blockout & Ses/VFX** | Modüler test haritası. Ses ve efekt sistemlerinin olaylara tam entegrasyonu. |
-| **M8** | **Botlar & Çok Oyunculu Stres Testi** | Dedicated Server üzerinde 20 bot/oyuncu ile event senkronizasyonu ve performans profilleme. |
-| **M9** | **İçerik & Denge** | Diğer operatörler (KİLİT, AKS, EKO), yeni silahlar ve son görsel cila. |
+| Aşama | Odak & Kapsam | Tamamlanma Ölçütü (Definition of Done) | Mevcut Durum |
+|---|---|---|---|
+| **M0** | Proje Temeli, Asmdef, Git, Mirror | Unity 6 projesi, temiz katmanlı klasör yapısı ve Mirror hazır. | Kısmi: Unity + Mirror hazır; projeye özel asmdef katmanları yok. |
+| **M1** | **Core Event & Architecture Foundation** | `EventBus`, `ScriptableObject GameEvent` sistemi ve `ObjectPool` devrede. Yeni Input System ile decoupled girdi yayını. | Başlamadı: Input System var; EventBus/SO GameEvent/ObjectPool yok. |
+| **M2** | **Karakter Hareketi & Kamera** | İzometrik kamera ve sunucu otoriteli XZ hareketi. Giriş -> Olay -> Simülasyon döngüsü çalışıyor. | Büyük ölçüde tamam: sunucu otoriteli hareket/nişan ve kamera takibi var. |
+| **M3** | **Event-Driven Çatışma & Silah** | Hitscan atış, Object Pool ile mermiler. `IDamageable`, `OnHealthChanged`, `OnHitConfirmed` olayları ile çalışan reaktif HUD (Sıfır polling). | Kısmi: sunucu taraflı projectile/SphereCast, hasar, can eventleri ve HUD var; pooling ve isabet onay eventi yok. |
+| **M4** | **Loot & Envanter Mekaniği** | Yerden eşya alma, sandık açma (`OnItemPickedUp`, `OnInventoryChanged`). Mühimmat ve silah değiştirme eventleri. | Kısmi: hold-to-pickup, sandık, sağlık eşyası, iki slotlu silah envanteri ve mermi sayacı var; ayrı mühimmat envanteri ve genel item/stack yok. |
+| **M5** | **İlk Operatör: İZ** | İZ aktif (İz Taraması) ve pasif yeteneği. Yetenek HUD'u ve eventleri (`OnAbilityCast`, `OnAbilityCooldownChanged`). | Başlamadı. |
+| **M6** | **AURA Güvenli Alanı & Maç Döngüsü** | Daralan çember, alan dışı hasar eventi, maç başlangıç ve sonuç state machine'i. | Başlamadı; yalnızca istemci tarafı `RingZone` görsel alanı var. |
+| **M7** | **AURA-01 Harita Blockout & Ses/VFX** | Modüler test haritası. Ses ve efekt sistemlerinin olaylara tam entegrasyonu. | Başlamadı. |
+| **M8** | **Botlar & Çok Oyunculu Stres Testi** | Dedicated Server üzerinde 20 bot/oyuncu ile event senkronizasyonu ve performans profilleme. | Başlamadı. |
+| **M9** | **İçerik & Denge** | Diğer operatörler (KİLİT, AKS, EKO), yeni silahlar ve son görsel cila. | Başlamadı. |
 
 ---
 
@@ -311,11 +317,15 @@ LOST ISLAND/
 3. **Performans:** Çatışma anında hiçbir mermi veya parçacık efekti için `Instantiate/Destroy` çağrılmaması (Object Pooling zorunlu).
 4. **Oynanış:** İki istemcinin dedicated server'a bağlanarak izometrik açıda hareket edebilmesi, silah toplayıp birbirine ateş edebilmesi, hasarın ve eleme durumunun reaktif HUD'a kusursuz yansıması.
 
+**Mevcut durum:** Hareket, çatışma, can/ölüm, silah toplama, iki slotlu envanter ve basit loot akışı prototipte mevcut. Buna karşılık Object Pooling, EventBus/SO GameEvent, maç durum makinesi ve AURA güvenli alanı henüz uygulanmadı; bu nedenle kabul kriterleri tamamlanmış sayılmaz.
+
 ---
 
 ## 13. Backend ve Çoklu Game Server Taslağı
 
 **Durum:** Ön tasarım; bulut sağlayıcısı ve backend teknolojisi henüz seçilmedi.
+
+**Mevcut iskeletler:** `NodeAgent`, `config.json` okuyan ve Spectre.Console ile sunucu durum paneli/log/progress gösteren .NET konsol uygulaması. `ControlPanel`, React + TypeScript + Vite ile yazılmış; sunucu, maç, oyuncu ve log sayfalarını mock/simülasyon verisiyle gösteren yönetim paneli. İki araç da henüz gerçek backend API'sine, maç eşleştirmeye veya sunucu tahsisine bağlı değil.
 
 ### Sorumluluk sınırı
 

@@ -1,75 +1,49 @@
-# React + TypeScript + Vite
+# LOST ISLAND — Control Panel
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+LOST ISLAND sunucularını, maçlarını, oyuncularını ve sistem loglarını izlemek için hazırlanmış React + TypeScript + Vite tabanlı yönetim paneli.
 
-Currently, two official plugins are available:
+> **Durum:** Arayüz iskeleti. Veriler `src/data/mockData.ts` içindeki örnek kayıtlardan gelir; gerçek backend API'sine, maç eşleştirmeye veya sunucu tahsisine bağlı değildir.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Sayfalar
 
-## React Compiler
+- **Genel Bakış:** Sunucu, maç, oyuncu ve log özetleri.
+- **Oyun Sunucuları:** Sunucu listesi, açma/kapatma, yeniden başlatma ve yeni sunucu oluşturma (simülasyon).
+- **Aktif Maçlar:** Maç fazı ilerletme ve maç sonlandırma (simülasyon).
+- **Oyuncu & Bot Yönetimi:** Oyuncu listesi, kick ve ban işlemleri (simülasyon).
+- **Canlı Sistem Logları:** Örnek log akışı, canlı akışı açıp kapatma ve logları temizleme.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Çalıştırma
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Vite geliştirme sunucusunu başlatır. Üretim derlemesi için:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm run build
+npm run preview
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Komutlar
 
+| Komut | Açıklama |
+|---|---|
+| `npm run dev` | Geliştirme sunucusunu başlatır. |
+| `npm run build` | TypeScript derlemesi + üretim çıktısı üretir. |
+| `npm run lint` | ESLint kontrolü çalıştırır. |
+| `npm run preview` | Üretim derlemesini önizler. |
+
+## Yapı
+
+```text
+src/
+├── app/            # Sidebar ve uygulama kabuğu
+├── components/     # Badge, Modal, StatCard, Icons
+├── data/           # Mock sunucu/maç/oyuncu/log verileri
+├── pages/          # Overview, Servers, Matches, Players, Logs
+├── styles/         # Ortak CSS değişkenleri ve stiller
+├── types/          # Panel veri tipleri
+└── App.tsx         # Sayfa yönlendirme ve simülasyon mantığı
 ```

@@ -4,12 +4,14 @@
 > **Görsel stil:** Dengeli Stylized 3D  
 > **Kamera:** İzometrik (Orthographic)  
 > **Oyun motoru:** Unity 6 + URP  
-> **Doküman sürümü:** 0.3  
-> **Durum:** Konsept ve ön üretim taslağı
+> **Doküman sürümü:** 0.4  
+> **Durum:** Konsept + oynanabilir çok oyunculu prototip (dikey kesit devam ediyor)
 
 LOST ISLAND, yakın gelecekte geçen; oyuncuların maç öncesinde özel yeteneklere sahip operatörler seçtiği, maç sırasında silah ve ekipman topladığı, daralan savaş alanında hayatta kalmaya çalıştığı izometrik bir Battle Royale oyunudur.
 
 Bu README, şu ana kadar belirlenen evreni, temel oynanışı, karakterleri, haritayı, sanat yönetimini ve geliştirme hedeflerini tek yerde toplar. Henüz test edilmemiş sayısal değerler **öneri** veya **prototip hedefi** olarak işaretlenmiştir.
+
+> **Mevcut uygulama notu:** Tasarım hedefleri korunuyor; ancak prototipte şu anda sunucu otoriteli hareket/nişan, silah ve mermi çatışması, can/ölüm, iki slotlu silah envanteri, mermi sayacı, hold-to-pickup eşyalar, açılabilir loot sandığı, sağlık eşyası, izleyici modu ve temel HUD bulunuyor. Operatör yetenekleri, AURA güvenli alanı, maç durum makinesi, ayrı mühimmat envanteri ve genel eşya/stack sistemi henüz uygulanmadı.
 
 ---
 
@@ -320,11 +322,11 @@ Ganimetler binalarda, sandıklarda ve belirlenmiş harita noktalarında bulunur.
 
 ### İlk prototipte gerekenler
 
-- Yerde bulunan silah,
-- Mühimmat,
-- Bir temel iyileştirme veya koruma eşyası,
-- Açılabilir sandık,
-- Eşya toplama ve envantere ekleme.
+- **Yerde bulunan silah:** Mevcut. `WorldItem` + `WeaponDefinition` hold-to-pickup ile alınıyor.
+- **Mühimmat:** Kısmi. Mermi silah slotunda tutuluyor ve ateş ederken tükeniyor; ayrı `AmmoDefinition` envanteri ve mühimmat toplama akışı henüz yok.
+- **Bir temel iyileştirme veya koruma eşyası:** Sağlık eşyası mevcut (`HealthDefinition`); koruma/zırh eşyası yok.
+- **Açılabilir sandık:** Mevcut. `LootChest`, `LootTable` ile ağırlıklı drop üretiyor.
+- **Eşya toplama ve envantere ekleme:** Kısmi. İki slotlu silah envanteri var; genel item/stack envanteri yok.
 
 ---
 
@@ -575,6 +577,8 @@ LOST ISLAND, endüstri standardı **profesyonel yöntemler**, **sunucu otoriteli
 | Efektler | Particle System ve Shader Graph | Performanslı görsel efektler |
 | Animasyon | Humanoid Rig | Modüler operatör animasyon hattı |
 
+> **Uygulama notu:** Tablodaki Event-Driven, Object Pooling ve asmdef maddeleri hedef standartlardır. Mevcut kodda sistemler C# eventleri ve Mirror senkronizasyonu ile çalışıyor; merkezi ObjectPool ve projeye özel asmdef katmanları henüz eklenmedi. Ayrıntılı durum için [teknik planın 11. bölümüne](README_DEV_PLAN.md#11-geliştirme-yol-haritası-milestones) bakın.
+
 ### Profesyonel Kodlama & Mimari Standartları
 
 1. **Olay Güdümlü Sistemler (Event-Driven Architecture):**
@@ -631,17 +635,19 @@ Assets/
         └── UI/                 # Reaktif HUD ve menü denetleyicileri
 ```
 
+> **Not:** Bu ağaç hedeflenen katman yapısıdır. Mevcut prototipin gerçek klasör düzeni için [teknik planın 10. bölümüne](README_DEV_PLAN.md#10-proje-klasör-ve-assembly-asmdef-yapısı) bakın.
+
 ### Önce geliştirilecek sistemler
 
-1. **Mimari Çekirdek:** EventBus, ScriptableObject GameEvent altyapısı ve ObjectPool sistemi.
-2. **Kamera ve Hareket:** İzometrik kamera ve New Input System tabanlı sunucu onaylı karakter kontrolü.
-3. **Event-Driven Çatışma:** Hitscan silah atışı, `IDamageable`, `OnHealthChanged` ve `OnHitConfirmed` olayları.
-4. **Reaktif Arayüz:** Sıfır polling ile çalışan dinamik can barı ve mühimmat sayacı.
-5. **Loot ve Envanter:** Sandık açma, silah toplama ve mühimmat eşitleme.
-6. **Operatör Sistemi:** İZ operatörünün aktif (İz Taraması) ve pasif yeteneği.
-7. **AURA Güvenli Alanı:** Zaman ayarlı daralan çember ve alan hasarı eventleri.
-8. **Ağ Doğrulaması:** Dedicated Server üzerinde hareket, vuruş ve maç döngüsü kontrolü.
-9. **Maç Durum Makinesi:** Lobi, geri sayım, aktif çatışma, eleme ve sonuç ekranı.
+1. **Mimari Çekirdek:** EventBus, ScriptableObject GameEvent altyapısı ve ObjectPool sistemi. — Henüz yok.
+2. **Kamera ve Hareket:** İzometrik kamera ve New Input System tabanlı sunucu onaylı karakter kontrolü. — Mevcut.
+3. **Event-Driven Çatışma:** Hitscan silah atışı, `IDamageable`, `OnHealthChanged` ve `OnHitConfirmed` olayları. — Kısmi; projectile/SphereCast ve C# eventleri var, hitscan ve isabet onay eventi yok.
+4. **Reaktif Arayüz:** Sıfır polling ile çalışan dinamik can barı ve mühimmat sayacı. — Kısmi; can ve slot UI event abonelikleriyle güncelleniyor.
+5. **Loot ve Envanter:** Sandık açma, silah toplama ve mühimmat eşitleme. — Kısmi; silah/sağlık loot'u ve iki slotlu envanter var, ayrı mühimmat envanteri yok.
+6. **Operatör Sistemi:** İZ operatörünün aktif (İz Taraması) ve pasif yeteneği. — Henüz yok.
+7. **AURA Güvenli Alanı:** Zaman ayarlı daralan çember ve alan hasarı eventleri. — Henüz yok; yalnızca istemci tarafı `RingZone` görseli var.
+8. **Ağ Doğrulaması:** Dedicated Server üzerinde hareket, vuruş ve maç döngüsü kontrolü. — Kısmi; hareket/vuruş sunucu otoriteli, maç döngüsü yok.
+9. **Maç Durum Makinesi:** Lobi, geri sayım, aktif çatışma, eleme ve sonuç ekranı. — Henüz yok.
 
 ---
 
@@ -651,17 +657,17 @@ Assets/
 
 ### İlk oynanabilir prototipte bulunacaklar
 
-- AURA-01'in küçük bir blockout sürümü.
-- Tek oynanabilir karakter: İZ.
-- İzometrik kamera.
-- Yürüme, koşma ve nişan alma.
-- Tek temel silah.
-- Ateş etme, mermi ve yeniden doldurma.
-- Birkaç loot nesnesi ve sandık.
-- Basit sağlık/hasar sistemi.
-- İZ'in tarama yeteneği.
-- Basit güvenli alan daralması.
-- Tek oyunculu test akışı.
+- **AURA-01'in küçük bir blockout sürümü:** Henüz yok; test sahnesi kullanılıyor.
+- **Tek oynanabilir karakter: İZ:** Yok; operatör sistemi henüz uygulanmadı.
+- **İzometrik kamera:** Mevcut.
+- **Yürüme ve nişan alma:** Mevcut; koşma ayrı bir hız durumu olarak yok.
+- **Tek temel silah:** Prototipte AR ve Breaker silah tanımları var.
+- **Ateş etme ve mermi:** Mevcut; şarjör/yeniden doldurma akışı yok.
+- **Birkaç loot nesnesi ve sandık:** Mevcut; `WorldItem` ve `LootChest` hold etkileşimiyle çalışıyor.
+- **Basit sağlık/hasar sistemi:** Mevcut; sağlık eşyasıyla iyileştirme de var.
+- **İZ'in tarama yeteneği:** Yok.
+- **Basit güvenli alan daralması:** Yok; yalnızca istemci tarafı `RingZone` görsel alanı var.
+- **Test akışı:** Tek oyunculu akış yerine Mirror dedicated server + istemci testi kullanılıyor.
 
 ### İlk prototipte yapılmayacaklar
 

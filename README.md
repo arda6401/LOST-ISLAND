@@ -43,15 +43,18 @@
 
 ## 🧪 Prototipte Şu An Neler Var?
 
-Proje şu anda temel çok oyunculu çatışma prototipi aşamasında. Aşağıdakiler kod ve sahnede mevcut; uçtan uca test edilmiş veya tamamlanmış oyun özellikleri olarak değerlendirilmemelidir:
+Proje şu anda çok oyunculu çatışma ve basit loot/envanter prototipi aşamasında. Aşağıdakiler kod ve sahnede mevcut; uçtan uca test edilmiş veya tamamlanmış oyun özellikleri olarak değerlendirilmemelidir:
 
 - Mirror tabanlı oyuncu bağlantısı ve komut satırı argümanıyla dedicated server başlatma iskeleti.
-- Sunucuya gönderilen hareket ve nişan girdileri; sunucuda karakter hareketi ve mermi çarpışma/hasar hesabı.
+- Sunucuya gönderilen hareket ve nişan girdileri; sunucuda karakter hareketi, mermi çarpışması ve hasar hesabı.
 - Senkronize can ve ölüm durumu, hasar alınca görsel tepki ve ölüm görseli.
-- Yerel oyuncu yaşam döngüsü, ölümden sonra yaşayan oyuncuları izleme ve mobil kontrolleri gizleme.
-- Test sahnesinde mobil hareket/nişan kontrolleri.
+- Silah tanımları, silah toplama, iki slotlu silah envanteri, slot başına mermi ve ateş ederken mermi tüketimi.
+- Silah ikonu ve mermi sayısını gösteren slot arayüzü ile can slider/metin arayüzü.
+- Eşya tanımları ve `ItemDatabase`; ağırlıklı `LootTable`, hold-to-pickup `WorldItem`, hold-to-open `LootChest` ve sağlık eşyası.
+- Hold etkileşim ilerleme göstergesi, `RingZone`, yerel oyuncu yaşam döngüsü, ölümden sonra izleyici modu ve mobil kontrolleri gizleme.
+- `NodeAgent` .NET konsol paneli ve `ControlPanel` React yönetim paneli (şu an mock/simülasyon verisiyle).
 
-Henüz uygulanmış maç eşleştirme/backend servisi, çoklu maç sunucu tahsisi, loot/envanter, daralan güvenli alan, operatör yetenekleri veya tamamlanmış maç döngüsü yok. Backend ve çoklu game server taslağı için [teknik plana](Docs/README_DEV_PLAN.md#13-backend-ve-çoklu-game-server-taslağı) bakın.
+Henüz uygulanmış maç eşleştirme/backend servisi, çoklu maç sunucu tahsisi, daralan güvenli alan, operatör yetenekleri, tamamlanmış maç döngüsü, ayrı mühimmat envanteri ve genel eşya/stack envanteri yok. Backend ve çoklu game server taslağı için [teknik plana](Docs/README_DEV_PLAN.md#13-backend-ve-çoklu-game-server-taslağı) bakın.
 
 ---
 
@@ -146,6 +149,8 @@ Ana araştırma sistemlerinde yaşanan büyük bir arıza ve arıza sonrası dev
 
 LOST ISLAND, yüksek rekabetçi adalet, yüksek sunucu performansı ve bakım kolaylığı sağlamak için **Sunucu Otoriteli (Server-Authoritative)** ve **Olay Güdümlü (Event-Driven)** bir yazılım mimarisini benimser.
 
+> **Uygulama notu:** Aşağıdaki başlıklar hedef mimari standartlarıdır. Mevcut prototipte EventBus/SO GameEvent, merkezi ObjectPool ve projeye özel asmdef katmanları henüz uygulanmadı; sistemler C# eventleri ve Mirror `SyncVar`/`Command`/`ClientRpc` ile çalışıyor.
+
 ```text
                      LOST ISLAND ENGINE
                              |
@@ -211,29 +216,26 @@ LOST ISLAND, yüksek rekabetçi adalet, yüksek sunucu performansı ve bakım ko
 LOST ISLAND/
 ├── Client/                     # Unity 6 Projesi (Client & Dedicated Server)
 │   ├── Assets/
-│   │   └── _Project/           # Projeye özel ayrılmış ana çalışma dizini
-│   │       ├── Assemblies/     # Modüler Asmdef tanımları
-│   │       ├── Data/           # ScriptableObject veri varlıkları (SO Events, Tanımlar)
-│   │       ├── Prefabs/        # Karakter, silah, mermi, sandık ve UI prefab'ları
-│   │       ├── Scenes/         # Bootstrap, Menü, AURA-01 Harita sahneleri
-│   │       └── Scripts/        # Profesyonel C# Kod Tabanı
-│   │           ├── Core/       # EventBus, ObjectPool, StateMachine, Interfaces
-│   │           │   ├── Events/ # SO Game Events ve C# Event altyapısı
-│   │           │   └── Pool/   # Merkezi Object Pool sistemi
-│   │           ├── Networking/ # Mirror & KCP ağ köprüsü, senkronizasyon yöneticileri
-│   │           ├── Player/     # Hareket, kamera takip, girdi dinleyicileri
-│   │           ├── Combat/     # Hasar, isabet tespiti, can ve kalkan bileşenleri
-│   │           ├── Weapons/    # Silah mekanikleri, ateşleme mantığı
-│   │           ├── Operators/  # Aktif ve pasif yetenek sınıfları
-│   │           ├── Loot/       # Yer eşyaları, sandıklar, envanter yönetimi
-│   │           ├── Zone/       # AURA güvenli alan çember kontrolörü
-│   │           └── UI/         # Reaktif, Event-Driven HUD ve menü denetleyicileri
+│   │   ├── Scripts/            # Projeye özel C# kodu
+│   │   │   ├── Core/           # Etkileşim, nişan ve yerel oyuncu yardımcıları
+│   │   │   ├── Definitions/    # Item, silah, mühimmat, sağlık ve loot tanımları
+│   │   │   ├── Gameplay/       # Oyuncu, çatışma, silah, loot ve maç sistemleri
+│   │   │   ├── Networking/     # Mirror sunucu başlatma köprüsü
+│   │   │   └── UI/             # Can, slot, etkileşim ve alan arayüzleri
+│   │   ├── _Project/Data/      # ScriptableObject veri varlıkları
+│   │   ├── Prefabs/            # Oyuncu, sandık, WorldItem ve efekt prefab'ları
+│   │   ├── Scenes/             # Test/prototip sahneleri
+│   │   ├── Resources/          # ItemDatabase gibi Resources ile yüklenen varlıklar
+│   │   ├── Mirror/             # Mirror ve KCP ağ kütüphanesi
+│   │   └── Plugins/            # Üçüncü taraf eklentiler (DOTween vb.)
 │   ├── Packages/               # Unity paket tanımları (manifest.json)
 │   └── ProjectSettings/        # Proje, girdi, fizik ve kalite ayarları
 ├── Docs/                       # Detaylı mimari ve tasarım dokümantasyonları
 │   ├── README_LOST ISLAND.md   # Kapsamlı Oyun Tasarımı Dokümanı (GDD)
 │   └── README_DEV_PLAN.md      # Teknik Mimari ve Geliştirme Planı
-├── .gitignore                  # Unity ve IDE için optimize edilmiş kurallar
+├── NodeAgent/                  # .NET konsol tabanlı sunucu/node paneli
+├── ControlPanel/               # React + TypeScript + Vite yönetim paneli
+├── .gitignore                  # Unity, .NET ve web için optimize edilmiş kurallar
 └── README.md                   # Ana proje tanıtımı (bu dosya)
 ```
 
@@ -245,9 +247,9 @@ LOST ISLAND/
 - [x] **Aşama 1:** Unity 6 + URP proje altyapısının kurulması ve Git repository konfigürasyonu.
 - [x] **Aşama 2 (Temel Oyuncu Prototipi):** İzometrik kamera takibi, New Input System girdisi, sunucu otoriteli temel hareket ve nişan.
 - [x] **Aşama 3 (İlk Çatışma Prototipi):** Sunucu tarafı mermi çarpışması/hasar, senkronize can ve ölüm, temel vuruş/ölüm görselleri.
-- [~] **Aşama 4 (Çok Oyunculu Prototip):** Mirror bağlantısı ve dedicated server başlangıç iskeleti mevcut; maç yaşam döngüsü, hata dayanıklılığı ve hedef oyuncu sayısı doğrulanmayı bekliyor.
-- [ ] **Aşama 5 (Tam Maç Döngüsü):** Lobi/maç durumları, loot ve envanter, AURA güvenli alanı, sonuç akışı.
-- [ ] **Aşama 6 (Backend ve Çoklu Game Server):** Eşleştirme, sunucu tahsisi, bağlantı bileti ve maç sonucu kaydı. Tasarım taslağı teknik planda.
+- [~] **Aşama 4 (Çok Oyunculu Prototip):** Mirror bağlantısı, dedicated server başlangıç iskeleti, silah toplama, iki slotlu envanter ve izleyici modu mevcut; maç yaşam döngüsü ve hedef oyuncu sayısı doğrulanmayı bekliyor.
+- [~] **Aşama 5 (Tam Maç Döngüsü):** Loot/envanter temeli, sandık ve eşya etkileşimi, can/slot arayüzü mevcut; lobi/maç durumları, AURA güvenli alanı ve sonuç akışı bekliyor.
+- [~] **Aşama 6 (Backend ve Çoklu Game Server):** `NodeAgent` ve `ControlPanel` panel iskeletleri mevcut; eşleştirme, sunucu tahsisi, bağlantı bileti ve maç sonucu kaydı henüz yok. Tasarım taslağı teknik planda.
 - [ ] **Aşama 7 (İçerik ve Denge):** AURA-01 haritası, operatör yetenekleri, içerik ve denge çalışması.
 
 ---
@@ -258,6 +260,7 @@ LOST ISLAND/
 - **Unity Hub** & **Unity 6 (6000.x)** (URP desteği ile birlikte)
 - **Git** & **Git LFS**
 - **Visual Studio 2022** / **Visual Studio Code** veya **JetBrains Rider**
+- **.NET 10 SDK** (`NodeAgent` için) ve **Node.js + npm** (`ControlPanel` için) — isteğe bağlı yardımcı araçlar
 
 ### Projeyi Açma
 1. Depoyu klonlayın:
@@ -266,6 +269,20 @@ LOST ISLAND/
    ```
 2. Unity Hub'ı açın ve **Add project from disk** seçeneği ile `Client` klasörünü seçin.
 3. Unity 6 sürümüyle projeyi başlatın.
+
+### Yardımcı Araçlar
+- **NodeAgent** (terminal sunucu paneli):
+  ```bash
+  dotnet run --project NodeAgent
+  # Etkileşimli demo için:
+  dotnet run --project NodeAgent -- --interactive
+  ```
+- **ControlPanel** (React yönetim paneli; şu an mock veriyle çalışır):
+  ```bash
+  cd ControlPanel
+  npm install
+  npm run dev
+  ```
 
 ---
 
