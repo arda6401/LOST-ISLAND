@@ -2,6 +2,8 @@
     "ServerIp": "127.0.0.1",
     "MainServerPort": 8080,
     "ServerName": "TR-01",
-    "Port": 8081,
-    "MaxNodes": 10
+    "NodeId": "1",
+    "Port": 9000,
+    "MaxNodes": 10,
+    "ServerPath": "C:\\Projects\\LOST ISLAND\\Client\\Build\\My project.exe"
 }

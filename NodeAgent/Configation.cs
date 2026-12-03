@@ -8,6 +8,8 @@ public class Configuration
     public string? ServerIp { get; set; }
     public int MainServerPort { get; set; }
     public int MaxNodes { get; set; }
+    public string? ServerPath { get; set; }
+    public string? NodeId { get; set; }
 
   
 }
