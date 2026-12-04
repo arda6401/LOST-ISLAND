@@ -1,60 +1,54 @@
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
+using NodeAgent.UI.Components;
 
 public static class ConnectionManager
 {
-    private static TcpListener Listener = null;
-    public static void Start()
+    private static TcpListener? _listener;
+    private static readonly Logger _logger = Logger.Shared;
+
+    public static void Start(CancellationToken ct = default)
     {
-        Listener = new TcpListener(IPAddress.Any, ConfigurationManager.Config.Port);
-        Listener.Start();
+        if (_listener != null)
+            return;
 
-        TcpClient client = Listener.AcceptTcpClient();
-        Console.WriteLine("Bir istemci bağlandı!");
-        Task.Run(() => HandleClientAsync(client));
+        int port = ConfigurationManager.Config?.Port ?? throw new InvalidOperationException("Port is not configured.");
+        _listener = new TcpListener(IPAddress.Any, port);
+        _listener.Start();
+        _logger.Info($"[ConnectionManager] IPC dinleniyor (Port: {port}).");
 
+        _ = AcceptLoopAsync(ct);
     }
 
-    private static async Task HandleClientAsync(TcpClient client)
+    public static void Stop()
+    {
+        _listener?.Stop();
+        _listener = null;
+    }
+
+    private static async Task AcceptLoopAsync(CancellationToken ct)
     {
         try
         {
-            NetworkStream stream = client.GetStream();
-            byte[] buffer = new byte[1024];
-            int read = await stream.ReadAsync(buffer, 0, buffer.Length);
-            if (read <= 0)
+            while (!ct.IsCancellationRequested && _listener != null)
             {
-                client.Close();
-                return;
+                TcpClient client = await _listener.AcceptTcpClientAsync(ct).ConfigureAwait(false);
+                var session = new Session(client);
+                _logger.Info($"[ConnectionManager] Yeni istemci bağlandı (Session: {session.ID}).");
+                _ = session.StartAsync(ct);
             }
-            string initialData = Encoding.ASCII.GetString(buffer, 0, read);
-
-            byte[] data = new byte[read];
-            Array.Copy(buffer, 0, data, 0,read);
-
-            HandleConnection(client,data);
         }
-        catch(Exception e)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            // log
-            client.Close();
+            // Clean shutdown
         }
-
-    }
-
-    private static void HandleConnection(TcpClient client, byte[] initialData)
-    {
-        try
+        catch (ObjectDisposedException)
         {
-            Session session = new Session(client, initialData);
-            _ = session.StartAsync();
-
+            // Listener stopped
         }
-        catch (Exception e)
+        catch (Exception ex)
         {
-            // log
+            _logger.Error($"[ConnectionManager] Accept hatası: {ex.Message}");
         }
-
     }
 }

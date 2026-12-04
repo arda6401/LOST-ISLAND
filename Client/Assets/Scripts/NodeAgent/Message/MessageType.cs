@@ -1,10 +1,9 @@
-namespace NodeAgent.Network;
 
 /// <summary>IPC message identifiers exchanged between NodeAgent and Unity Dedicated Server.</summary>
-public enum PacketId : byte
+public enum MessageType : byte
 {
-    Handshake = 1,
-    HandshakeAck = 2,
+    ConnectRequest,
+    ConnectResponse,
     Heartbeat = 3,
     HeartbeatAck = 4,
     StatusChanged = 5,

@@ -10,6 +10,7 @@ public sealed class GameServerInstance : IAsyncDisposable
     private Process? process;
 
     public GameServerState State { get; }
+    public Session session { get; set; }
 
     public event Action<GameServerState, GameServerState>? StatusChanged;
 
@@ -48,7 +49,7 @@ public sealed class GameServerInstance : IAsyncDisposable
             {
                 FileName = serverExecutablePath,
                 UseShellExecute = false,
-                //   CreateNoWindow = true,
+                CreateNoWindow = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
             };
@@ -57,6 +58,11 @@ public sealed class GameServerInstance : IAsyncDisposable
             startInfo.ArgumentList.Add("-nographics");
             startInfo.ArgumentList.Add("-port");
             startInfo.ArgumentList.Add(_ipcPort.ToString());
+            startInfo.ArgumentList.Add("-serverPort");
+            startInfo.ArgumentList.Add(State.Port.ToString());
+            startInfo.ArgumentList.Add("-instanceId");
+            startInfo.ArgumentList.Add(State.InstanceID);
+
             if (State.MatchID is int matchId && matchId != 0)
             {
                 startInfo.ArgumentList.Add("-matchId");

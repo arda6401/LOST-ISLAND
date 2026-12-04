@@ -30,6 +30,8 @@ public class Program
             }
 
             var dashboard = new Dashboard(ui);
+            MessageManager.Init();
+            ConnectionManager.Start(cts.Token);
             NodeManager.StartNodeAgent();
 
             if (args.Contains("--interactive", StringComparer.OrdinalIgnoreCase))

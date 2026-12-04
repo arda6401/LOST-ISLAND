@@ -72,4 +72,16 @@ public static class NodeManager
         }
     }
 
+    public static bool OnConnectedToServer(Session session)
+    {
+        if (session == null) return false;
+
+        var server = gameServers.Values.FirstOrDefault(g => g.State.InstanceID == session.ID);
+        if (server == null) return false;
+        server.session = session;
+        session.GameServer = server;
+        return true;
+
+    }
+
 }

@@ -1,105 +1,97 @@
 using System.Net.Sockets;
+using NodeAgent.Network;
 using NodeAgent.UI.Components;
 
-public class Session
+public class Session : IDisposable
 {
+    private readonly TcpClient _client;
+    private readonly NetworkStream _stream;
+    private readonly Logger _logger = Logger.Shared;
+    private bool _isClosed;
+    public GameServerInstance GameServer{get;set;}
 
-    private TcpClient client = null;
-    private NetworkStream stream;
-    private byte[] _initalData;
-    public bool IsConnected => client.Connected;
-    private GameServerInstance serverData;
+    public string ID { get; set; } = Guid.NewGuid().ToString("N")[..8];
+    public bool IsConnected => _client.Connected;
 
-
-    public Session(TcpClient c, byte[]? initalData = null)
+    public Session(TcpClient client)
     {
-        client = c;
-        client.NoDelay = true;
-        this.stream = client.GetStream();
-        this._initalData = initalData;
+        _client = client;
+        _client.NoDelay = true;
+        _stream = _client.GetStream();
     }
-    public async Task StartAsync()
-    {
-        if (_initalData != null && _initalData.Length > 0)
-        {
-            HandleRawData(_initalData, _initalData.Length);
-            _initalData = null;
-        }
-        byte[] buffer = new byte[4096];
 
-        while (true)
-        {
-            int bytesRead = 0;
-            try
-            {
-                bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length);
-            }
-            catch (Exception ex)
-            {
-                // 
-            }
-            if (bytesRead <= 0)
-            {
-                // log
-            }
-            HandleRawData(buffer, bytesRead);
-
-        }
-    }
-    private void HandleRawData(byte[] buffer,int length)
+    public async Task StartAsync(CancellationToken ct = default)
     {
         try
         {
-            // messagemanager
+            while (!ct.IsCancellationRequested)
+            {
+                using ByteBuffer? buffer = await PacketFramer.ReceiveAsync(_stream, ct).ConfigureAwait(false);
+                if (buffer is null)
+                    break;
+
+                MessageManager.HandleMessage(this, buffer);
+            }
         }
-        catch(Exception ex)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            // todo log
+            // Clean shutdown
+        }
+        catch (Exception ex)
+        {
+            _logger.Error($"[Session:{ID}] Okuma hatası: {ex.Message}");
+        }
+        finally
+        {
+            Close();
         }
     }
+
+    public ValueTask SendAsync(ByteBuffer payload, CancellationToken ct = default)
+    {
+        if (!_client.Connected)
+            return ValueTask.CompletedTask;
+
+        return PacketFramer.SendAsync(_stream, payload, ct);
+    }
+
     public void Send(byte[] buffer)
     {
-        if(!client.Connected)
-        {
-            // log
+        if (!_client.Connected)
             return;
 
-        }
         try
         {
-            stream.Write(buffer,0,buffer.Length);
+            _stream.Write(buffer, 0, buffer.Length);
         }
-        catch(Exception e)
+        catch (Exception ex)
         {
-            // log
+            _logger.Error($"[Session:{ID}] Gönderme hatası: {ex.Message}");
         }
     }
 
-    private bool _isClosed = false;
-    private void Close()
+    public void Close()
     {
-        if(_isClosed) return;
+        if (_isClosed)
+            return;
 
-        _isClosed =true;
-
+        _isClosed = true;
+        SessionManager.RemoveSession(ID);
 
         try
         {
-            stream?.Close();
-            client?.Close();
+            _stream.Close();
+            _client.Close();
         }
-        catch(Exception e)
+        catch (Exception ex)
         {
-            // log
+            _logger.Error($"[Session:{ID}] Kapatma hatası: {ex.Message}");
         }
-      // log closed   
     }
 
-    private void Dispose()
+    public void Dispose()
     {
         Close();
         GC.SuppressFinalize(this);
     }
-
-
 }
