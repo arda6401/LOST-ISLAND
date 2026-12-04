@@ -7,7 +7,7 @@
 **Yazılım Mimarisi:** Olay Güdümlü Mimari (Event-Driven Architecture), ScriptableObject Architecture, SOLID  
 **Geliştirme yaklaşımı:** Önce decoupled çekirdek sistemler ve oynanabilir dikey kesit (vertical slice), ardından ağ optimizasyonu ve backend
 
-> **Uygulama durumu (doküman 2.1):** Bu doküman hedef mimariyi ve alınan kararları tanımlar. Mevcut prototipte EventBus, ScriptableObject GameEvent altyapısı, merkezi ObjectPool ve projeye özel asmdef katmanları henüz uygulanmadı. Sistemler şimdilik C# eventleri, Mirror `SyncVar`/`Command`/`ClientRpc` ve doğrudan bileşen referanslarıyla çalışıyor.
+> **Uygulama durumu (doküman 2.1):** Bu doküman hedef mimariyi ve alınan kararları tanımlar. Mevcut prototipte projeye özel `.asmdef` katmanları (`Core`, `Definitions`, `GamePlay`, `Networking`, `UI`, `NodeAgent`, `Input`) uygulanmıştır; `EventBus`, `ScriptableObject GameEvent` altyapısı ve merkezi `ObjectPool` ise henüz uygulanmadı. Sistemler şimdilik C# eventleri, Mirror `SyncVar`/`Command`/`ClientRpc` ve arayüz/event tabanlı bileşen referanslarıyla çalışıyor.
 
 ---
 
@@ -253,30 +253,30 @@ Assets/_Project/Data/
 
 ## 10. Proje Klasör ve Assembly (asmdef) Yapısı
 
-Mevcut prototip tek bir Unity assembly'si içinde `Client/Assets/Scripts` altında çalışıyor; projeye özel asmdef dosyaları henüz eklenmedi. Aşağıdaki yapı mevcut klasörleri gösterir. Hedef, `Core`, `Data`, `Gameplay`, `Network` ve `UI` katmanlarını ileride ayrı asmdef'lere bölmektir.
+Proje, döngüsel bağımlılıkları önlemek ve derleme sürelerini kısaltmak için modüler `.asmdef` katmanlarına ayrılmıştır (`Core` ve `Definitions` üst katmanlara bağımlı değildir; `Definitions` ↔ `Gameplay` bağlantısı `IItemCollector` arayüzü ile soyutlanmıştır). Aşağıdaki yapı mevcut klasör ve assembly düzenini gösterir:
 
 ```text
 LOST ISLAND/
 ├── Client/
 │   └── Assets/
+│       ├── Input/                        # PlayerInput + LostIsland.Input.asmdef
 │       ├── Scripts/
-│       │   ├── Core/
-│       │   │   ├── Interaction/          # HoldInteracttable ve etkileşim tabanı
-│       │   │   ├── AimMath.cs
-│       │   │   ├── AimAngleCode.cs
-│       │   │   └── LocalPlayerEvents.cs
-│       │   ├── Definitions/
-│       │   │   ├── Items/                # ItemDefinition, Ammo, Health, ItemDatabase
-│       │   │   ├── Loot/                 # LootTable
-│       │   │   └── Weapons/              # WeaponDefinition
-│       │   ├── Gameplay/
-│       │   │   ├── Combat/               # Health, IDamageable, HitFlash, DeadVisual, PlayerRegistry
-│       │   │   ├── Loot/                 # WorldItem, LootChest
-│       │   │   ├── Match/                # SpectatorController
-│       │   │   ├── Player/               # Input, motor, envanter, kamera, nişan
-│       │   │   └── Weapons/              # PlayerWeapon, WeaponSlot, WeaponStats
-│       │   ├── Networking/               # NetworkBootstrap
-│       │   └── UI/                       # PlayerVitalsUI, SlotManager, SlotUI, RingZone, RoundedImage
+│       │   ├── NodeAgent/                # TCP IPC katmanı (LostIsland.NodeAgent.asmdef)
+│       │   └── Server/
+│       │       ├── Core/                 # AimMath, AimAngleCode, LocalPlayerEvents (LostIsland.Core.asmdef)
+│       │       ├── Definitions/          # LostIsland.Definitions.asmdef
+│       │       │   ├── Items/            # ItemDefinition, IItemCollector, Ammo, Health, ItemDatabase
+│       │       │   ├── Loot/             # LootTable
+│       │       │   └── Weapons/          # WeaponDefinition
+│       │       ├── Gameplay/             # LostIsland.GamePlay.asmdef
+│       │       │   ├── Combat/           # Health, IDamageable, HitFlash, DeadVisual, PlayerRegistry
+│       │       │   ├── Interaction/      # HoldInteracttable ve etkileşim tabanı
+│       │       │   ├── Loot/             # WorldItem, LootChest
+│       │       │   ├── Match/            # SpectatorController
+│       │       │   ├── Player/           # Input, motor, envanter, kamera, nişan
+│       │       │   └── Weapons/          # PlayerWeapon, WeaponSlot, WeaponStats
+│       │       ├── Networking/           # NetworkBootstrap (LostIsland.Networking.asmdef)
+│       │       └── UI/                   # PlayerVitalsUI, SlotManager, SlotUI, RingZone, RoundedImage (LostIsland.UI.asmdef)
 │       ├── _Project/Data/                # ItemDatabase dışındaki ScriptableObject varlıkları
 │       ├── Prefabs/                      # Player, Chest, WorldItem, projectile ve efekt prefab'ları
 │       ├── Scenes/                       # SampleScene ve prototip sahneleri
@@ -294,7 +294,7 @@ LOST ISLAND/
 
 | Aşama | Odak & Kapsam | Tamamlanma Ölçütü (Definition of Done) | Mevcut Durum |
 |---|---|---|---|
-| **M0** | Proje Temeli, Asmdef, Git, Mirror | Unity 6 projesi, temiz katmanlı klasör yapısı ve Mirror hazır. | Kısmi: Unity + Mirror hazır; projeye özel asmdef katmanları yok. |
+| **M0** | Proje Temeli, Asmdef, Git, Mirror | Unity 6 projesi, temiz katmanlı klasör yapısı ve Mirror hazır. | Tamam: Unity 6, Mirror + KCP, Git ve modüler `.asmdef` katmanları hazır. |
 | **M1** | **Core Event & Architecture Foundation** | `EventBus`, `ScriptableObject GameEvent` sistemi ve `ObjectPool` devrede. Yeni Input System ile decoupled girdi yayını. | Başlamadı: Input System var; EventBus/SO GameEvent/ObjectPool yok. |
 | **M2** | **Karakter Hareketi & Kamera** | İzometrik kamera ve sunucu otoriteli XZ hareketi. Giriş -> Olay -> Simülasyon döngüsü çalışıyor. | Büyük ölçüde tamam: sunucu otoriteli hareket/nişan ve kamera takibi var. |
 | **M3** | **Event-Driven Çatışma & Silah** | Hitscan atış, Object Pool ile mermiler. `IDamageable`, `OnHealthChanged`, `OnHitConfirmed` olayları ile çalışan reaktif HUD (Sıfır polling). | Kısmi: sunucu taraflı projectile/SphereCast, hasar, can eventleri ve HUD var; pooling ve isabet onay eventi yok. |

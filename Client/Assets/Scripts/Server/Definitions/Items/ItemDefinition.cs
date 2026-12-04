@@ -1,4 +1,4 @@
-using LostIsland.Player;
+
 using UnityEngine;
 
 namespace LostIsland.Items
@@ -21,7 +21,7 @@ namespace LostIsland.Items
         [Header("Geçici görsel")]
         public GameObject ItemPrefab;
 
-        public virtual bool OnPickup(PlayerEntity player) => false;
-        public virtual bool CanPickup(PlayerEntity player) => false;
+        public virtual bool OnPickup(IItemCollector player) => false;
+        public virtual bool CanPickup(IItemCollector player) => false;
     } 
 }

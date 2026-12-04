@@ -70,3 +70,7 @@ crashlytics-build.properties
 
 # Local development notes (do not commit)
 /Docs/Project-work.local.md
+
+# .NET build outputs
+NodeAgent/bin/
+NodeAgent/obj/

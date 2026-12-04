@@ -577,7 +577,7 @@ LOST ISLAND, endüstri standardı **profesyonel yöntemler**, **sunucu otoriteli
 | Efektler | Particle System ve Shader Graph | Performanslı görsel efektler |
 | Animasyon | Humanoid Rig | Modüler operatör animasyon hattı |
 
-> **Uygulama notu:** Tablodaki Event-Driven, Object Pooling ve asmdef maddeleri hedef standartlardır. Mevcut kodda sistemler C# eventleri ve Mirror senkronizasyonu ile çalışıyor; merkezi ObjectPool ve projeye özel asmdef katmanları henüz eklenmedi. Ayrıntılı durum için [teknik planın 11. bölümüne](README_DEV_PLAN.md#11-geliştirme-yol-haritası-milestones) bakın.
+> **Uygulama notu:** Tablodaki Event-Driven, Object Pooling ve asmdef maddeleri hedef standartlardır. Projeye özel modüler `.asmdef` katmanları eklenmiştir; mevcut kodda sistemler C# eventleri ve Mirror senkronizasyonu ile çalışıyor, merkezi `ObjectPool` ve `EventBus`/`SO GameEvent` ise henüz eklenmedi. Ayrıntılı durum için [teknik planın 11. bölümüne](README_DEV_PLAN.md#11-geliştirme-yol-haritası-milestones) bakın.
 
 ### Profesyonel Kodlama & Mimari Standartları
 

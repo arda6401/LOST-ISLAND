@@ -1,0 +1,20 @@
+{
+    "name": "LostIsland.UI",
+    "rootNamespace": "",
+    "references": [
+        "GUID:7b3b5b44cece8624a8dc8360798bf0f1",
+        "GUID:8f141c498e7ccce4d97cc0a5c8465b6c",
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:55305be6dfebf6c4b80e587453196822",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

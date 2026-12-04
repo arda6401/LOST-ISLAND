@@ -1,0 +1,22 @@
+{
+    "name": "LostIsland.GamePlay",
+    "rootNamespace": "",
+    "references": [
+        "GUID:7b3b5b44cece8624a8dc8360798bf0f1",
+        "GUID:8f141c498e7ccce4d97cc0a5c8465b6c",
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:75469ad4d38634e559750d17036d5f7c",
+        "GUID:4307f53044263cf4b835bd812fc161a4",
+        "GUID:d8b63aba1907145bea998dd612889d6b",
+        "GUID:6117ecea9cb405e489a2a11103b593b8"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

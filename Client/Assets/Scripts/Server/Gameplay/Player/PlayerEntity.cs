@@ -1,11 +1,13 @@
 using LostIsland.Combat;
+using LostIsland.Items;
+using LostIsland.Weapons;
 using Mirror;
 using UnityEngine;
 
 namespace LostIsland.Player
 {
     [DisallowMultipleComponent]
-    public class PlayerEntity : NetworkBehaviour
+    public class PlayerEntity : NetworkBehaviour,IItemCollector
     {
         public Health health { get; private set; }
         public PlayerInventory Inventory { get; private set; }
@@ -42,5 +44,10 @@ namespace LostIsland.Player
             PlayerRegistry.Remove(this);
         }
 
+        public bool IsHealthFull()=> health.IsFull();
+
+        public bool TryHeal(int amount)=> health.TryHeal(amount);
+
+        public bool TryPickupWeapon(WeaponDefinition weapon) => Inventory.TryPickup(weapon);
     }
 }

@@ -7,17 +7,17 @@ namespace LostIsland.Items
     {
       public int healthAmount = 10;
 
-        public override bool OnPickup(Player.PlayerEntity player)
+        public override bool OnPickup(IItemCollector player)
         {
-            if (player.health.IsFull())
+            if (player.IsHealthFull())
             {
                 return false;
             }
-            return player.health.TryHeal(this.healthAmount);
+            return player.TryHeal(this.healthAmount);
         }
-        public override bool CanPickup(Player.PlayerEntity player)
+        public override bool CanPickup(IItemCollector player)
         {
-            return !player.health.IsFull();
+            return !player.IsHealthFull();
         }
     
     } 

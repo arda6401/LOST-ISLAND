@@ -149,7 +149,7 @@ Ana araştırma sistemlerinde yaşanan büyük bir arıza ve arıza sonrası dev
 
 LOST ISLAND, yüksek rekabetçi adalet, yüksek sunucu performansı ve bakım kolaylığı sağlamak için **Sunucu Otoriteli (Server-Authoritative)** ve **Olay Güdümlü (Event-Driven)** bir yazılım mimarisini benimser.
 
-> **Uygulama notu:** Aşağıdaki başlıklar hedef mimari standartlarıdır. Mevcut prototipte EventBus/SO GameEvent, merkezi ObjectPool ve projeye özel asmdef katmanları henüz uygulanmadı; sistemler C# eventleri ve Mirror `SyncVar`/`Command`/`ClientRpc` ile çalışıyor.
+> **Uygulama notu:** Aşağıdaki başlıklar hedef mimari standartlarıdır. Projeye özel modüler `.asmdef` katmanları (`LostIsland.Core`, `LostIsland.Definitions`, `LostIsland.GamePlay`, `LostIsland.Networking`, `LostIsland.UI`, `LostIsland.NodeAgent`, `LostIsland.Input`) uygulanmıştır; EventBus/SO GameEvent ve merkezi `ObjectPool` ise henüz uygulanmamıştır (sistemler C# eventleri ve Mirror `SyncVar`/`Command`/`ClientRpc` ile çalışıyor).
 
 ```text
                      LOST ISLAND ENGINE
@@ -216,12 +216,15 @@ LOST ISLAND, yüksek rekabetçi adalet, yüksek sunucu performansı ve bakım ko
 LOST ISLAND/
 ├── Client/                     # Unity 6 Projesi (Client & Dedicated Server)
 │   ├── Assets/
-│   │   ├── Scripts/            # Projeye özel C# kodu
-│   │   │   ├── Core/           # Etkileşim, nişan ve yerel oyuncu yardımcıları
-│   │   │   ├── Definitions/    # Item, silah, mühimmat, sağlık ve loot tanımları
-│   │   │   ├── Gameplay/       # Oyuncu, çatışma, silah, loot ve maç sistemleri
-│   │   │   ├── Networking/     # Mirror sunucu başlatma köprüsü
-│   │   │   └── UI/             # Can, slot, etkileşim ve alan arayüzleri
+│   │   ├── Input/              # PlayerInput.inputactions + LostIsland.Input.asmdef
+│   │   ├── Scripts/            # Projeye özel C# kodu (modüler .asmdef katmanları)
+│   │   │   ├── NodeAgent/      # Unity ↔ NodeAgent TCP IPC katmanı (LostIsland.NodeAgent.asmdef)
+│   │   │   └── Server/
+│   │   │       ├── Core/       # Nişan ve yerel oyuncu yardımcıları (LostIsland.Core.asmdef)
+│   │   │       ├── Definitions/# Item, silah, mühimmat, sağlık, loot ve IItemCollector (LostIsland.Definitions.asmdef)
+│   │   │       ├── Gameplay/   # Oyuncu, etkileşim, çatışma, silah, loot, maç (LostIsland.GamePlay.asmdef)
+│   │   │       ├── Networking/ # Mirror sunucu başlatma köprüsü (LostIsland.Networking.asmdef)
+│   │   │       └── UI/         # Can, slot, etkileşim ve alan arayüzleri (LostIsland.UI.asmdef)
 │   │   ├── _Project/Data/      # ScriptableObject veri varlıkları
 │   │   ├── Prefabs/            # Oyuncu, sandık, WorldItem ve efekt prefab'ları
 │   │   ├── Scenes/             # Test/prototip sahneleri
