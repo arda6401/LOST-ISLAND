@@ -56,9 +56,9 @@ public sealed class GameServerInstance : IAsyncDisposable
 
             startInfo.ArgumentList.Add("-batchmode");
             startInfo.ArgumentList.Add("-nographics");
-            startInfo.ArgumentList.Add("-port");
+            startInfo.ArgumentList.Add("-ipcPort");
             startInfo.ArgumentList.Add(_ipcPort.ToString());
-            startInfo.ArgumentList.Add("-serverPort");
+            startInfo.ArgumentList.Add("-gamePort");
             startInfo.ArgumentList.Add(State.Port.ToString());
             startInfo.ArgumentList.Add("-instanceId");
             startInfo.ArgumentList.Add(State.InstanceID);

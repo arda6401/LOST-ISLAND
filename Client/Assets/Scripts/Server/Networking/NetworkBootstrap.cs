@@ -44,15 +44,15 @@ namespace LostIsland.Network
             {
                 NodeClient.InstanceId = instanceId;
             }
-            if (TryGetArg("-port", out string portStr) && ushort.TryParse(portStr, out ushort port))
+            if (TryGetArg("-ipcPort", out string ipcPortStr) && ushort.TryParse(ipcPortStr, out ushort ipcPort))
             {
-                NodeClient.ConnectAsync(port);
+                NodeClient.ConnectAsync(ipcPort);
             }
-            if (TryGetArg("-serverPort", out string serverportStr) && ushort.TryParse(serverportStr, out ushort serverport))
+            if (TryGetArg("-gamePort", out string gamePortStr) && ushort.TryParse(gamePortStr, out ushort gamePort))
             {
                 if (Transport.active is PortTransport portTransport)
                 {
-                    portTransport.Port = serverport;
+                    portTransport.Port = gamePort;
                 }
             }
 
