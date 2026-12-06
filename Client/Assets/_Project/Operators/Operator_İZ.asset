@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: LostIsland.GamePlay::LostIsland.Operators.OperatorDefinition
   displayName: "\u0130Z"
   icon: {fileID: 0}
-  ability: {fileID: 11400000, guid: 66d28b9c5d0ddaf44b9a873db86b3e25, type: 2}
+  ability: {fileID: 11400000, guid: 4f568f9595122e3459dde08c9bb42c9b, type: 2}

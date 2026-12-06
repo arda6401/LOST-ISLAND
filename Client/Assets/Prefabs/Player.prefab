@@ -113,6 +113,7 @@ GameObject:
   - component: {fileID: 92874766607400407}
   - component: {fileID: 3628763290777747282}
   - component: {fileID: 301135324427709096}
+  - component: {fileID: 8395930478143053534}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -402,6 +403,22 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   operatordef: {fileID: 11400000, guid: 1d230415f7df1eb4dbe78405ffc23d06, type: 2}
+--- !u!114 &8395930478143053534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3023292276116320426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 564693bf9c4ef964fad538a18af769ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LostIsland.GamePlay::LostIsland.Tracking.TrackEmitter
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  stepDistance: 0.75
 --- !u!1 &3343051968524955432
 GameObject:
   m_ObjectHideFlags: 0
