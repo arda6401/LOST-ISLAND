@@ -2,6 +2,7 @@ using UnityEngine;
 using Mirror;
 using LostIsland.Inputs;
 using LostIsland.Core;
+using System;
 
 
 namespace LostIsland.Player
@@ -33,11 +34,14 @@ namespace LostIsland.Player
         private float NextSendTime = 0f;
 
 
+        public event Action OnAbilityRequested;
+
 
         public override void OnStartLocalPlayer()
         {
             inputReader.MoveChanged += MoveChanged;
             inputReader.AimChanged += AimChanged;
+            inputReader.AbilityPressed += AbilityPressed;
             inputReader.Enable();
             IsListening = true;
             cam = Camera.main;
@@ -90,12 +94,18 @@ namespace LostIsland.Player
         {
             CurrentAimInput = aim;
         }
+        private void AbilityPressed()
+        {
+            OnAbilityRequested?.Invoke();
+        }
         private void Cleanup()
         {
             if (!IsListening) return;
 
             inputReader.MoveChanged -= MoveChanged;
             inputReader.AimChanged -= AimChanged;
+            inputReader.AbilityPressed -= AbilityPressed;
+
             inputReader.Disable();
             IsListening = false;
             lastMoveInput = Vector2.zero;

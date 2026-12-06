@@ -11,8 +11,10 @@ namespace LostIsland.Inputs
         private PlayerInput actions;
         public event Action<Vector2> MoveChanged;
         public event Action<Vector2> AimChanged;
+        public event Action AbilityPressed;
         public Vector2 MoveInput { get; private set; }
         public Vector2 AimInput { get; private set; }
+
         public void Enable()
         {
             if (actions != null) return;
@@ -22,6 +24,7 @@ namespace LostIsland.Inputs
             actions.GamePlay.Move.canceled += OnMove;
             actions.GamePlay.Aim.performed += OnAim;
             actions.GamePlay.Aim.canceled += OnAim;
+            actions.GamePlay.Ability.performed += OnAbility;
 
             actions.GamePlay.Enable();
         }
@@ -66,7 +69,13 @@ namespace LostIsland.Inputs
             AimInput = context.ReadValue<Vector2>();
             AimChanged?.Invoke(AimInput);
         }
+        private void OnAbility(UnityEngine.InputSystem.InputAction.CallbackContext context)
+        {
+            AbilityPressed?.Invoke();
 
+        }
+
+        public void TriggerAbility() => AbilityPressed?.Invoke();
 
     }
 }
