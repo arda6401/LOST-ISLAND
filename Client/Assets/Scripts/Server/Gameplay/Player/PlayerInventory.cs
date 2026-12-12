@@ -23,6 +23,7 @@ namespace LostIsland.Combat
         public byte ActiveSlot => activeSlot;
 
         public WeaponSlot GetSlot(int index) => slots[index];
+        public WeaponSlot GetSlot() => slots[activeSlot];
 
         public bool TryGetActiveSlot(out WeaponSlot slot)
         {
@@ -72,7 +73,7 @@ namespace LostIsland.Combat
         public bool TryPickup(WeaponDefinition weapon)
         {
             if (weapon == null) return false;
-               
+
 
             int target = -1;
 
@@ -98,7 +99,7 @@ namespace LostIsland.Combat
             if (target < 0) return false;
 
             WeaponSlot slot = this.slots[target];
-            slot.weaponId =weapon.Id;
+            slot.weaponId = weapon.Id;
             slot.ammo = weapon.magazineSize;
             this.slots[target] = slot;
 
@@ -148,8 +149,8 @@ namespace LostIsland.Combat
 
             activeSlot = (byte)index;
         }
-        
-        
+
+
 
         public bool TryGetWeaponById(ushort id, out WeaponDefinition weapon)
     => database.TryGetWeapon(id, out weapon);

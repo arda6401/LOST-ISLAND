@@ -12,13 +12,13 @@ public class SlotUI : MonoBehaviour
     [SerializeField] public int SlotIndex = 1;
     // Todo OnSelectedAnim
     [SerializeField] private Image Icon;
-    [SerializeField] private TextMeshProUGUI AmmoText;
-    [SerializeField] private Sprite SlotSprite;
-    [SerializeField] private Sprite ActiveSlotSprite;
+    [SerializeField] private Image Selected;
     [SerializeField] private Image SlotBG;
+    [SerializeField] private TextMeshProUGUI AmmoText;
     private PlayerInventory boundInventory;
     private byte activeSlot;
     private bool playerSpawned;
+
 
     void Awake()
     {
@@ -108,10 +108,10 @@ public class SlotUI : MonoBehaviour
 
         SlotBG.gameObject.SetActive(true);
 
-        if ((SlotIndex - 1) == activeSlot)
-            SlotBG.sprite = ActiveSlotSprite;
-        else
-            SlotBG.sprite = SlotSprite;
+        bool selected = (SlotIndex - 1) == activeSlot;
+
+
+        Selected.gameObject.SetActive(selected);
     }
 
     public void Clear()
@@ -137,6 +137,6 @@ public class SlotUI : MonoBehaviour
             SlotBG.gameObject.SetActive(false);
     }
 
-    public void RequestChangeSlot() => boundInventory.RequestSwitch(SlotIndex -1);
+    public void RequestChangeSlot() => boundInventory.RequestSwitch(SlotIndex - 1);
 
 }

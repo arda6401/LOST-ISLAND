@@ -55,8 +55,10 @@ namespace LostIsland.Player
         private void LateUpdate()
         {
             if (!line.enabled) return;
-
-
+            
+            if(!player.Inventory.GetSlot().IsHaveGun())
+            line.enabled = false;
+          
             Vector3 start = transform.position + Vector3.up * height;
 
             Vector3 dir = Quaternion.Euler(0f, aimAngle, 0f) * Vector3.forward;
