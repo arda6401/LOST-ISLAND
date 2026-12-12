@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LostIsland.Player;
 using LostIsland.Tracking;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace LostIsland.Operators
         [SerializeField, Min(0f)] private float radius = 18f;
         [SerializeField, Min(0f)] private float MinAge = 0;
         [SerializeField, Min(0f)] private float maxAge = 5f;
+        [SerializeField] private ScanWaveEffect WavePrefab;
 
 
         [NonSerialized] private List<TrackPoint> buffer;
@@ -42,9 +44,39 @@ namespace LostIsland.Operators
             Debug.Log($"[TrackScan] {caster.name}: {buffer.Count} iz noktası bulundu " +
                       $"(toplam={system.Count}, r={radius}, yaş {MinAge}-{maxAge} sn)");
 
-            // day 11: buffer'daki konumlar TargetRpc ile sadece caster'a gönderilecek.
+            OperatorController controller = caster.GetComponent<OperatorController>();
+            if (controller != null)
+            {
 
-         return true;
+                AbilityFxData Data = new AbilityFxData
+                {
+                    origin = caster.transform.position
+                };
+
+
+                if (system.TryGetNearestPlayer(caster.transform.position, caster.netId, radius, MinAge, maxAge, out TrackPoint point))
+                {
+                    Data.targetPos = point.Position;
+                    Data.hasTargetPos = true;
+                    Debug.Log("Nearest player: "+ point.Position);
+                }
+
+
+                controller.ServerSendFx(Data);
+            }
+
+
+
+
+            return true;
+        }
+        public override void ClientPlayFx(AbilityFxData fxData)
+        {
+            if (WavePrefab != null)
+            {
+                Vector3? targetPos = fxData.hasTargetPos ? fxData.targetPos : (Vector3?)null;
+                ScanWaveEffect.Spawn(WavePrefab, fxData.origin, radius, targetPos);
+            }
         }
     }
 }

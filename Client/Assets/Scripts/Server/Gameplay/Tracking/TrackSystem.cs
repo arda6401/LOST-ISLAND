@@ -70,6 +70,49 @@ namespace LostIsland.Tracking
             }
 
         }
+        public bool TryGetNearestPlayer(Vector3 center, uint excludeNetId, float radius, float minAge, float maxAge, out TrackPoint nearest)
+        {
+            nearest = default;
+
+            if (!NetworkServer.active) return false;
+
+            float bestSqr = radius * radius;
+            float now = Time.time;
+            bool found = false;
+
+            foreach (TrackPoint p in points)
+            {
+                if (p.OwnerId == excludeNetId) continue;
+                float age = now - p.Time;
+                if (age < minAge || age > maxAge) continue;
+
+                bool hasNewerPoint = false;
+
+                foreach (TrackPoint other in points)
+                {
+                    if (other.OwnerId != p.OwnerId) continue;
+                    float otherAge = now - other.Time;
+                    if (otherAge < minAge || otherAge > maxAge) continue;
+
+                    if (other.Time > p.Time)
+                    {
+                        hasNewerPoint = true;
+                        break;
+                    }
+                }
+                if(hasNewerPoint) continue;
+
+                
+                float dx = p.Position.x - center.x;
+                float dz = p.Position.z - center.z;
+                float sqr = dx * dx + dz * dz;
+
+                if (sqr <= bestSqr) { bestSqr = sqr; nearest = p; found = true; }
+            }
+            return found;
+
+
+        }
         private void OnDrawGizmos()
         {
             if (!drawGizmos || !Application.isPlaying || !NetworkServer.active) return;
