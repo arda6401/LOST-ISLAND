@@ -5,5 +5,6 @@
     "NodeId": "1",
     "Port": 9000,
     "MaxNodes": 10,
-    "ServerPath": "C:\\Projects\\LOST ISLAND\\Client\\Build\\My project.exe"
+    "ServerPath": "C:\\Projects\\LOST ISLAND\\Client\\Build\\My project.exe",
+    "DebugMode": true
 }

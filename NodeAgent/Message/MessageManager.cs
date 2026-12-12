@@ -52,8 +52,11 @@ public static class MessageManager
             return;
         }
 
+        var readable = buffer.GetReadableSpan();
+        string hexPreview = BitConverter.ToString(readable.Slice(0, Math.Min(8, readable.Length)).ToArray());
         byte rawType = buffer.ReadByte();
         MessageType type = (MessageType)rawType;
+        _logger.Info($"[MessageManager] Gelen paket: {type} ({rawType}), len={buffer.Length}, hex={hexPreview} [Session: {session.ID}]");
 
         if (_handlers.TryGetValue(type, out var handler))
         {

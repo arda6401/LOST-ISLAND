@@ -78,7 +78,11 @@ public sealed class Logger
     /// <summary>Writes an error message.</summary>
     public void Error(string message) => Log("ERR ", Theme.Error, message);
     /// <summary>Writes a diagnostic message.</summary>
-    public void Debug(string message) => Log("DEBUG", Theme.Muted, message);
+    public void Debug(string message)
+    {
+        if (ConfigurationManager.Config.DebugMode)
+            Log("DEBUG", Theme.Muted, message);
+    }
 
     private void Log(string level, Color color, string message)
     {

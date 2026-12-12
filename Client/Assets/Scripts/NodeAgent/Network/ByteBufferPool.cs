@@ -1,26 +1,28 @@
 using System.Collections.Concurrent;
 
 
-
-public static class ByteBufferPool
+namespace NodeAgent.Network
 {
-    private static readonly ConcurrentBag<ByteBuffer> _pool = new();
-
-    public static ByteBuffer Get()
+    public static class ByteBufferPool
     {
-        if (_pool.TryTake(out ByteBuffer? buffer))
+        private static readonly ConcurrentBag<ByteBuffer> _pool = new();
+
+        public static ByteBuffer Get()
         {
-            buffer.Reset();
-            return buffer;
+            if (_pool.TryTake(out ByteBuffer? buffer))
+            {
+                buffer.Reset();
+                return buffer;
+            }
+
+            return new ByteBuffer();
         }
 
-        return new ByteBuffer();
-    }
-
-    public static void Return(ByteBuffer buffer)
-    {
-        buffer.Reset();
-        buffer._returnGuard = 0;
-        _pool.Add(buffer);
+        public static void Return(ByteBuffer buffer)
+        {
+            buffer.Reset();
+            buffer._returnGuard = 0;
+            _pool.Add(buffer);
+        }
     }
 }

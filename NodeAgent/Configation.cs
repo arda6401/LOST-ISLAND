@@ -10,8 +10,9 @@ public class Configuration
     public int MaxNodes { get; set; }
     public string? ServerPath { get; set; }
     public string? NodeId { get; set; }
+    public bool DebugMode { get; set; }
 
-  
+
 }
 public static class ConfigurationManager
 {
@@ -35,21 +36,21 @@ public static class ConfigurationManager
         }
     }
 
-   /* public static void Save()
-    {
-        if (Config == null)
-        {
-            throw new InvalidOperationException("Configuration is not loaded.");
-        }
-        try
-        {
-            string json = JsonSerializer.Serialize(Config, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(ConfigFilePath, json);
-        }
-        catch (Exception ex)
-        {
-            throw new Exception($"Error writing configuration file: {ex.Message}");
-        }
-    }*/
+    /* public static void Save()
+     {
+         if (Config == null)
+         {
+             throw new InvalidOperationException("Configuration is not loaded.");
+         }
+         try
+         {
+             string json = JsonSerializer.Serialize(Config, new JsonSerializerOptions { WriteIndented = true });
+             File.WriteAllText(ConfigFilePath, json);
+         }
+         catch (Exception ex)
+         {
+             throw new Exception($"Error writing configuration file: {ex.Message}");
+         }
+     }*/
 
 }

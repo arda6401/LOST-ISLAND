@@ -50,7 +50,7 @@ public sealed class GameServerInstance : IAsyncDisposable
                 FileName = serverExecutablePath,
                 UseShellExecute = false,
                 CreateNoWindow = false,
-                RedirectStandardOutput = true,
+                RedirectStandardOutput = false,
                 RedirectStandardError = true,
             };
 
@@ -76,13 +76,6 @@ public sealed class GameServerInstance : IAsyncDisposable
             };
 
             process.Exited += OnProcessExited;
-            process.OutputDataReceived += (_, e) =>
-            {
-                if (string.IsNullOrWhiteSpace(e.Data)) return;
-                _logger.Debug($"[{State.InstanceID}] {e.Data}");
-                if (!string.IsNullOrEmpty(State.logFilePath))
-                    _logger.WriteToFile(State.logFilePath, "OUT", e.Data);
-            };
             process.ErrorDataReceived += (_, e) =>
             {
                 if (string.IsNullOrWhiteSpace(e.Data)) return;
@@ -99,7 +92,6 @@ public sealed class GameServerInstance : IAsyncDisposable
                 throw new InvalidOperationException(State.ErrorMessage);
             }
 
-            process.BeginOutputReadLine();
             process.BeginErrorReadLine();
 
             State.ProccesID = process.Id;

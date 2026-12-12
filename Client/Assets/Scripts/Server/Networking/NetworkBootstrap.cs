@@ -1,5 +1,6 @@
 using System;
 using Mirror;
+using NodeAgent.Logger;
 using UnityEngine;
 
 
@@ -19,35 +20,18 @@ namespace LostIsland.Network
             Time.fixedDeltaTime = 1f / physicsHz;
         }
 
-        private void Start()
+        private async void Start()
         {
             bool runAsServer = Application.isBatchMode || TryGetArg("-server", out string value);
             if (!runAsServer) return;
             if (NetworkServer.active) return;
-            Debug.Log("[LostIsland] starting Dedicated server...");
-
-
-
 
             Application.targetFrameRate = serverTargetFrameRate;
-
-
-
+            NodeLogger.InstallUnityLogForwarder();
 
             NetworkServer.OnConnectedEvent += OnClientConnected;
             NetworkServer.OnDisconnectedEvent += OnClientDisconnected;
 
-
-
-
-            if (TryGetArg("-instanceId", out string instanceId))
-            {
-                NodeClient.InstanceId = instanceId;
-            }
-            if (TryGetArg("-ipcPort", out string ipcPortStr) && ushort.TryParse(ipcPortStr, out ushort ipcPort))
-            {
-                NodeClient.ConnectAsync(ipcPort);
-            }
             if (TryGetArg("-gamePort", out string gamePortStr) && ushort.TryParse(gamePortStr, out ushort gamePort))
             {
                 if (Transport.active is PortTransport portTransport)
@@ -56,7 +40,27 @@ namespace LostIsland.Network
                 }
             }
 
+            if (NetworkManager.singleton != null)
+            {
+                NetworkManager.singleton.StartServer();
+            }
+            else
+            {
+                Debug.LogError("[LostIsland] NetworkManager.singleton bulunamadı!");
+            }
 
+            if (TryGetArg("-instanceId", out string instanceId))
+            {
+                NodeClient.InstanceId = instanceId;
+            }
+            if (TryGetArg("-ipcPort", out string ipcPortStr) && ushort.TryParse(ipcPortStr, out ushort ipcPort))
+            {
+                bool connected = await NodeClient.ConnectAsync(ipcPort);
+                if (connected)
+                {
+                    NodeLogger.Log(NodeLogger.LogLevel.INFO, "[LostIsland] Dedicated server started and connected to NodeAgent.");
+                }
+            }
         }
         private void OnDestroy()
         {
@@ -71,12 +75,12 @@ namespace LostIsland.Network
 
         private static void OnClientConnected(NetworkConnectionToClient conn)
         {
-            Debug.Log($"[Server] Client connected. id={conn.connectionId}");
+            NodeLogger.Log(NodeLogger.LogLevel.DEBUG, $"[Server] Client connected. id={conn.connectionId}");
         }
 
         private static void OnClientDisconnected(NetworkConnectionToClient conn)
         {
-            Debug.Log($"[Server] Client disconnected. id={conn.connectionId}");
+            NodeLogger.Log(NodeLogger.LogLevel.DEBUG, $"[Server] Client disconnected. id={conn.connectionId}");
         }
 
         private static bool TryGetArg(string name, out string value)

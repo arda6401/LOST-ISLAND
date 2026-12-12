@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using NodeAgent.Network;
 using UnityEngine;
 
 public static class NodeClient
@@ -19,6 +20,7 @@ public static class NodeClient
     private static NetworkStream? _stream;
     private static CancellationTokenSource? _cts;
     private static readonly object _lock = new();
+    private static readonly SemaphoreSlim _sendLock = new(1, 1);
 
     public static bool IsConnected => _client?.Connected == true;
 
@@ -56,7 +58,7 @@ public static class NodeClient
                 _cts = new CancellationTokenSource();
             }
             
-            if (!SendConnectRequest())
+            if (!await SendConnectRequestAsync())
             {
                 return false;
             }
@@ -80,8 +82,11 @@ public static class NodeClient
         if (_stream == null || !IsConnected) return false;
         if (data == null || data.Length == 0 || data.Length > MaxPacketSize) return false;
 
+        await _sendLock.WaitAsync();
         try
         {
+            if (_stream == null || !IsConnected) return false;
+
             int len = data.Length;
             byte[] packet = new byte[4 + len];
             packet[0] = (byte)len;
@@ -98,6 +103,10 @@ public static class NodeClient
         {
             OnError?.Invoke($"Send failed: {ex.Message}");
             return false;
+        }
+        finally
+        {
+            _sendLock.Release();
         }
     }
 
@@ -147,7 +156,7 @@ public static class NodeClient
         }
     }
 
-    private static bool SendConnectRequest()
+    private static async Task<bool> SendConnectRequestAsync()
     {
         if (string.IsNullOrWhiteSpace(InstanceId))
         {
@@ -156,14 +165,15 @@ public static class NodeClient
             return false;
         }
 
+        byte[] payload;
         using (ByteBuffer buffer = ByteBufferPool.Get())
         {
             buffer.WriteByte((byte)MessageType.ConnectRequest);
             buffer.WriteVarString(InstanceId);
-            _ = SendAsync(buffer.ToArray());
+            payload = buffer.ToArray();
         }
 
-        return true;
+        return await SendAsync(payload);
     }
 
     private static async Task<bool> ReadExactAsync(NetworkStream s, byte[] buf, int count, CancellationToken ct)
