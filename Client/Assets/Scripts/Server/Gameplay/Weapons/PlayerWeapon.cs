@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using LostIsland.Combat;
 using LostIsland.Core;
+using LostIsland.Match;
 using LostIsland.Player;
 using Mirror;
 using Unity.Mathematics;
@@ -75,6 +76,7 @@ namespace LostIsland.Weapons
             if (player.health.IsDead) return;
             if (!input.GetFiring(inputTimeout)) return;
             if (Time.time < nextFireTime) return;
+            if(MatchManager.Instance.State != MatchState.InProgress) return;
 
             if (!player.Inventory.TryGetActiveSlotWeapon(out WeaponDefinition weapon)) return;
             if (!player.Inventory.TryConsumeAmmo()) return;
