@@ -6,30 +6,22 @@ using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-
 [RequireComponent(typeof(PlayerEntity))]
 public class OperatorController : NetworkBehaviour
 {
     [SerializeField] private OperatorDefinition operatordef;
 
-
-
     [SyncVar(hook = nameof(OnAbilityActiveUntilChanged))]
     private double abilityActiveUntil;
-
-
 
     [SyncVar]
     private double abilityReadyAt;
 
-
-
-
     private PlayerEntity player;
     private PlayerInputSender inputSender;
 
+    private bool matchAllows = true;
     private bool abilityEnabled = true; // only server
-
 
     public OperatorDefinition OperatorDefinition => operatordef;
     public float CooldownRemaning
@@ -45,33 +37,23 @@ public class OperatorController : NetworkBehaviour
     public float ActiveRemaining =>
     Mathf.Max(0f, (float)(abilityActiveUntil - NetworkTime.time));
 
-
-
     [SyncVar(hook = nameof(OnStateChanged))]
     private AbilityState state = AbilityState.Unavailable;
-
-
 
     public AbilityState CurrentState => state;
 
     public float RemainingTime { get; private set; }
 
-
     public bool IsReady => NetworkTime.time >= abilityReadyAt;
 
-
-
     public event Action<AbilityState> StateChanged;
+
+    #region Lifecycle
 
     private void Awake()
     {
         player = GetComponent<PlayerEntity>();
     }
-
-
-    [ServerCallback]
-    private void FixedUpdate() => Recompute();
-    private bool matchAllows = true;
 
     public override void OnStartServer()
     {
@@ -85,17 +67,11 @@ public class OperatorController : NetworkBehaviour
         }
         else Recompute();
     }
+
     public override void OnStopServer()
     {
         if (MatchManager.Instance != null)
             MatchManager.Instance.ServerStateChanged -= OnMatchStateChanged;
-    }
-
-    [Server]
-    private void OnMatchStateChanged(MatchState state)
-    {
-        matchAllows = state == MatchState.InProgress;
-        Recompute();
     }
 
     public override void OnStartLocalPlayer()
@@ -104,27 +80,25 @@ public class OperatorController : NetworkBehaviour
 
         if (inputSender != null) inputSender.OnAbilityRequested += RequestUseAbility;
     }
+
     public override void OnStopLocalPlayer()
     {
         if (inputSender != null) inputSender.OnAbilityRequested -= RequestUseAbility;
         inputSender = null;
     }
 
-    private void OnStateChanged(AbilityState oldV, AbilityState newV)
-    => StateChanged?.Invoke(newV);
+    #endregion
 
+    #region Server Logic
 
-    [Client]
-    public void RequestUseAbility()
+    [ServerCallback]
+    private void FixedUpdate() => Recompute();
+
+    [Server]
+    private void OnMatchStateChanged(MatchState state)
     {
-        if (!isLocalPlayer) return;
-        CmdUseAbility();
-    }
-
-    [Command]
-    private void CmdUseAbility()
-    {
-        serverTryUseAbility();
+        matchAllows = state == MatchState.InProgress;
+        Recompute();
     }
 
     [Server]
@@ -142,7 +116,6 @@ public class OperatorController : NetworkBehaviour
         float usageDuration = ability.UsageDuration;
         float cooldown = ability.Cooldown;
 
-
         if (usageDuration > 0)
         {
             abilityActiveUntil = now + usageDuration;
@@ -156,6 +129,7 @@ public class OperatorController : NetworkBehaviour
         Recompute();
         return true;
     }
+
     [Server]
     public void ServerSetAbilityEnabled(bool value)
     {
@@ -178,6 +152,30 @@ public class OperatorController : NetworkBehaviour
         state = next;   // değer aynıysa Mirror zaten ağa göndermez
     }
 
+    #endregion
+
+    #region Ability Requests
+
+    [Client]
+    public void RequestUseAbility()
+    {
+        if (!isLocalPlayer) return;
+        CmdUseAbility();
+    }
+
+    [Command]
+    private void CmdUseAbility()
+    {
+        serverTryUseAbility();
+    }
+
+    #endregion
+
+    #region State Callbacks
+
+    private void OnStateChanged(AbilityState oldV, AbilityState newV)
+    => StateChanged?.Invoke(newV);
+
     private void OnAbilityActiveUntilChanged(double oldvalue, double newvalue)
     {
         if (!isLocalPlayer || newvalue <= NetworkTime.time) return;
@@ -185,14 +183,19 @@ public class OperatorController : NetworkBehaviour
         float usageDuration = (float)(newvalue - NetworkTime.time);
 
         RemainingTime = usageDuration;
-    
+
     }
+
+    #endregion
+
+    #region Effects
 
     [Server]
     public void ServerSendFx(AbilityFxData fx)
     {
         TargetPlayAbilityFx(connectionToClient, fx);
     }
+
     [TargetRpc]
     private void TargetPlayAbilityFx(NetworkConnectionToClient target, AbilityFxData fxData)
     {
@@ -200,7 +203,5 @@ public class OperatorController : NetworkBehaviour
         if (ability != null) ability.ClientPlayFx(fxData);
     }
 
-
-
-
+    #endregion
 }
