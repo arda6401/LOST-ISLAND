@@ -1,11 +1,10 @@
-using System.Runtime.Serialization;
 using LostIsland.Combat;
 using LostIsland.Core;
-using LostIsland.Player;
 using LostIsland.Weapons;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 public class SlotUI : MonoBehaviour
 {
@@ -15,6 +14,14 @@ public class SlotUI : MonoBehaviour
     [SerializeField] private Image Selected;
     [SerializeField] private Image SlotBG;
     [SerializeField] private TextMeshProUGUI AmmoText;
+
+
+
+    [SerializeField] private float OriginalScale = 0.85f;
+    [SerializeField] private float SelectedScale = 0.95f;
+    [SerializeField] private float Duration = 0.3f;
+
+
     private PlayerInventory boundInventory;
     private byte activeSlot;
     private bool playerSpawned;
@@ -110,6 +117,12 @@ public class SlotUI : MonoBehaviour
 
         bool selected = (SlotIndex - 1) == activeSlot;
 
+      var rect = SlotBG.rectTransform;
+
+      rect.DOKill();
+
+      rect.DOScale(selected ? SelectedScale : OriginalScale,Duration)
+          .SetEase(Ease.OutCubic);
 
         Selected.gameObject.SetActive(selected);
     }
