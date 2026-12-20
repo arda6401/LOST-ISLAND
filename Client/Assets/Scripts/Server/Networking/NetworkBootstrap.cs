@@ -3,17 +3,16 @@ using Mirror;
 using NodeAgent.Logger;
 using UnityEngine;
 
-
-
 namespace LostIsland.Network
 {
     public class NetworkBootstrap : MonoBehaviour
     {
+
+        #region Lifecycle
+
         [SerializeField] private int physicsHz = 30;
         [SerializeField] private int serverTargetFrameRate = 60;
         [SerializeField] private ushort defaultPort = 7777;
-
-
 
         private void Awake()
         {
@@ -62,16 +61,16 @@ namespace LostIsland.Network
                 }
             }
         }
+
         private void OnDestroy()
         {
             NetworkServer.OnConnectedEvent -= OnClientConnected;
             NetworkServer.OnDisconnectedEvent -= OnClientDisconnected;
         }
 
+        #endregion
 
-
-
-
+        #region Connection Events
 
         private static void OnClientConnected(NetworkConnectionToClient conn)
         {
@@ -82,6 +81,10 @@ namespace LostIsland.Network
         {
             NodeLogger.Log(NodeLogger.LogLevel.DEBUG, $"[Server] Client disconnected. id={conn.connectionId}");
         }
+
+        #endregion
+
+        #region Arguments
 
         private static bool TryGetArg(string name, out string value)
         {
@@ -109,5 +112,7 @@ namespace LostIsland.Network
             value = null;
             return false;
         }
+
+        #endregion
     }
 }
