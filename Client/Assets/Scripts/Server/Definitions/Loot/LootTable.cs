@@ -14,13 +14,12 @@ namespace LostIsland.Items
             [Min(0f)] public float weight;
         }
 
-
         [SerializeField] private Entry[] entries;
 
-      
+// todo: not any item again come
 
+        #region Loot Selection
 
-// todo: not any item again come 
         public ItemDefinition Roll()
         {
             float total = 0f;
@@ -42,5 +41,7 @@ namespace LostIsland.Items
             }
             return last;
         }
+
+        #endregion
     }
 }

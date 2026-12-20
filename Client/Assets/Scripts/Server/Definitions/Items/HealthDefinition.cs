@@ -7,6 +7,13 @@ namespace LostIsland.Items
     {
       public int healthAmount = 10;
 
+        #region Pickup
+
+        public override bool CanPickup(IItemCollector player)
+        {
+            return !player.IsHealthFull();
+        }
+
         public override bool OnPickup(IItemCollector player)
         {
             if (player.IsHealthFull())
@@ -15,10 +22,7 @@ namespace LostIsland.Items
             }
             return player.TryHeal(this.healthAmount);
         }
-        public override bool CanPickup(IItemCollector player)
-        {
-            return !player.IsHealthFull();
-        }
-    
-    } 
+
+        #endregion
+    }
 }
