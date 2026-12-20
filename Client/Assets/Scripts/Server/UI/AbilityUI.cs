@@ -19,6 +19,9 @@ public class AbilityUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI CountDownText;
 
 
+    private AbilityDefinition ability;
+
+
     private void OnEnable()
     {
         LocalPlayerEvents.Spawned += BindLocalPlayer;
@@ -44,24 +47,18 @@ public class AbilityUI : MonoBehaviour
 
         if (operatorController == null) return;
 
-        operatorController.AbilityStarted += OnAbilityStarted;
-        operatorController.CooldownStarted += OnAbilityCooldownStarted;
-        operatorController.AbilityReady += OnAbilityReady;
+        operatorController.StateChanged += OnStateChanged;
 
-        var operatorDefinition = operatorController.OperatorDefinition;
-        if (operatorDefinition != null && Icon != null)
+
+        var def = operatorController.OperatorDefinition;
+        ability = def != null ? def.Ability : null;
+
+        if (Icon != null)
         {
-            Icon.sprite = operatorDefinition.Ability != null
-                ? operatorDefinition.Ability.Icon
-                : null;
+            Icon.sprite = ability != null ? ability.Icon : null;
             Icon.gameObject.SetActive(Icon.sprite != null);
         }
-
-        cooldownDuration = operatorDefinition != null && operatorDefinition.Ability != null
-            ? operatorDefinition.Ability.Cooldown
-            : 0f;
-        isCooldownActive = !operatorController.IsReady;
-        RefreshCooldown();
+        OnStateChanged(operatorController.CurrentState);
     }
 
     private void UnbindLocalPlayer()
@@ -73,81 +70,57 @@ public class AbilityUI : MonoBehaviour
     {
         if (operatorController != null)
         {
-            operatorController.AbilityStarted -= OnAbilityStarted;
-            operatorController.AbilityStarted -= OnAbilityStarted;
-            operatorController.AbilityReady -= OnAbilityReady;
+
+            operatorController.StateChanged -= OnStateChanged;
         }
 
         operatorController = null;
-        cooldownDuration = 0f;
-        isCooldownActive = false;
-        RefreshCooldown();
+        ability = null;
+        //  ClearBar();
     }
 
-    public void UseAbility()
-    {
-        if (operatorController == null) return;
-        operatorController.RequestUseAbility();
-    }
 
-    private void OnAbilityStarted(float duration)
+    private void OnStateChanged(AbilityState state)
     {
-        Debug.Log("ability started: " + duration);
-        Icon.color = DeActiveColor;
-        //RefreshCooldown();
-    }
-    private void OnAbilityCooldownStarted(float duration)
-    {
-        Debug.Log("ability cooldown started: " + duration);
-
-        cooldownDuration = duration;
-        isCooldownActive = true;
-        RefreshCooldown();
-    }
-
-    private void OnAbilityReady()
-    {
-        isCooldownActive = false;
-        RefreshCooldown();
+        if (Icon != null)
+            Icon.color = state == AbilityState.Ready ? ActiveColor : DeActiveColor;
     }
 
     private void Update()
     {
-        if (operatorController == null) return;
+        if (operatorController == null || ability == null) return;
         RefreshCooldown();
     }
 
     private void RefreshCooldown()
     {
-        if (operatorController == null)
+        float remaining = 0f, total = 0f;
+
+        switch (operatorController.CurrentState)
         {
-            if (Bar != null) Bar.fillAmount = 0f;
-            if (CountDownText != null) CountDownText.text = string.Empty;
-            return;
+            case AbilityState.Active:
+                Icon.color = DeActiveColor;
+                break;
+            case AbilityState.Cooldown:
+                remaining = operatorController.CooldownRemaning;
+                total = ability.Cooldown;
+                break;
         }
 
-        float remaining = operatorController.CooldownRemaning;
-        bool ready = operatorController.IsReady;
 
         if (Bar != null)
-        {
-            Bar.fillAmount = ready || cooldownDuration <= 0f
-                ? 0f
-                : Mathf.Clamp01(remaining / cooldownDuration);
-        }
-
+            Bar.fillAmount = total > 0f ? Mathf.Clamp01(remaining / total) : 0f;
         if (CountDownText != null)
-        {
-            CountDownText.text = ready || remaining <= 0
-                ? string.Empty
-                : remaining.ToString("F1");
-        }
-
-        if (ready && isCooldownActive)
-        {
-            isCooldownActive = false;
-            Icon.color = ActiveColor;
-        }
-
+            CountDownText.text = remaining > 0f ? remaining.ToString("F1") : string.Empty;
+    }
+    public void UseAbility()
+    {
+        if (operatorController == null) return;
+        operatorController.RequestUseAbility();
+    }
+    private void ClearBar()
+    {
+        if (Bar != null) Bar.fillAmount = 0f;
+        if (CountDownText != null) CountDownText.text = string.Empty;
     }
 }

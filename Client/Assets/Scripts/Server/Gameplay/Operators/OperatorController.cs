@@ -1,4 +1,5 @@
 using System;
+using LostIsland.Match;
 using LostIsland.Operators;
 using LostIsland.Player;
 using Mirror;
@@ -21,16 +22,13 @@ public class OperatorController : NetworkBehaviour
     [SyncVar]
     private double abilityReadyAt;
 
-    public enum AbilityState
-    {
-        Ready,
-        Active,
-        Cooldown
-    }
+
 
 
     private PlayerEntity player;
     private PlayerInputSender inputSender;
+
+    private bool abilityEnabled = true; // only server
 
 
     public OperatorDefinition OperatorDefinition => operatordef;
@@ -44,9 +42,18 @@ public class OperatorController : NetworkBehaviour
             return Mathf.Max(0f, (float)(abilityReadyAt - NetworkTime.time));
         }
     }
+    public float ActiveRemaining =>
+    Mathf.Max(0f, (float)(abilityActiveUntil - NetworkTime.time));
 
 
-    public AbilityState CurrentState { get; private set; }
+
+    [SyncVar(hook = nameof(OnStateChanged))]
+    private AbilityState state = AbilityState.Unavailable;
+
+
+
+    public AbilityState CurrentState => state;
+
     public float RemainingTime { get; private set; }
 
 
@@ -54,10 +61,7 @@ public class OperatorController : NetworkBehaviour
 
 
 
-    public event Action<float> AbilityStarted;
-    public event Action AbilityEnded;
-    public event Action<float> CooldownStarted;
-    public event Action AbilityReady;
+    public event Action<AbilityState> StateChanged;
 
     private void Awake()
     {
@@ -66,44 +70,32 @@ public class OperatorController : NetworkBehaviour
 
 
     [ServerCallback]
-    private void FixedUpdate()
+    private void FixedUpdate() => Recompute();
+    private bool matchAllows = true;
+
+    public override void OnStartServer()
     {
-        if (player == null || player.IsDead) return;
+        base.OnStartServer();
+        var mm = MatchManager.Instance;
 
-        double now = NetworkTime.time;
-        AbilityState nextState;
-
-        if (now < abilityActiveUntil)
+        if (mm != null)
         {
-            nextState = AbilityState.Active;
-            RemainingTime = (float)(abilityActiveUntil - now);
+            mm.ServerStateChanged += OnMatchStateChanged;
+            OnMatchStateChanged(mm.State);
+        }
+        else Recompute();
+    }
+    public override void OnStopServer()
+    {
+        if (MatchManager.Instance != null)
+            MatchManager.Instance.ServerStateChanged -= OnMatchStateChanged;
+    }
 
-        }
-        else if (now < abilityReadyAt)
-        {
-            nextState = AbilityState.Cooldown;
-            RemainingTime = (float)(abilityReadyAt - now);
-        }
-        else
-        {
-            nextState = AbilityState.Ready;
-            RemainingTime = 0f;
-        }
-        if (nextState == CurrentState) return;
-
-
-        CurrentState = nextState;
-        switch (CurrentState)
-        {
-            case AbilityState.Cooldown:
-                CooldownStarted?.Invoke(RemainingTime);
-                break;
-            case AbilityState.Ready:
-                abilityActiveUntil = 0;
-                abilityReadyAt = 0;
-                AbilityReady?.Invoke();
-                break;
-        }
+    [Server]
+    private void OnMatchStateChanged(MatchState state)
+    {
+        matchAllows = state == MatchState.InProgress;
+        Recompute();
     }
 
     public override void OnStartLocalPlayer()
@@ -117,6 +109,11 @@ public class OperatorController : NetworkBehaviour
         if (inputSender != null) inputSender.OnAbilityRequested -= RequestUseAbility;
         inputSender = null;
     }
+
+    private void OnStateChanged(AbilityState oldV, AbilityState newV)
+    => StateChanged?.Invoke(newV);
+
+
     [Client]
     public void RequestUseAbility()
     {
@@ -130,12 +127,12 @@ public class OperatorController : NetworkBehaviour
         serverTryUseAbility();
     }
 
-
     [Server]
     private bool serverTryUseAbility()
     {
         if (player == null || player.IsDead) return false;
         if (operatordef == null || operatordef.Ability == null) return false;
+        Recompute();
         if (CurrentState != AbilityState.Ready) return false;
 
         AbilityDefinition ability = operatordef.Ability;
@@ -156,19 +153,39 @@ public class OperatorController : NetworkBehaviour
             abilityActiveUntil = now;
             abilityReadyAt = now + cooldown;
         }
+        Recompute();
         return true;
     }
+    [Server]
+    public void ServerSetAbilityEnabled(bool value)
+    {
+        abilityEnabled = value;
+        Recompute();
+    }
 
+    [Server]
+    private void Recompute()
+    {
+        AbilityDefinition a = operatordef != null ? operatordef.Ability : null;
+        double now = NetworkTime.time;
 
+        AbilityState next;
+        if (a == null || !abilityEnabled || !matchAllows || player.IsDead) next = AbilityState.Unavailable;
+        else if (now < abilityActiveUntil) next = AbilityState.Active;
+        else if (now < abilityReadyAt) next = AbilityState.Cooldown;
+        else next = AbilityState.Ready;
+
+        state = next;   // değer aynıysa Mirror zaten ağa göndermez
+    }
 
     private void OnAbilityActiveUntilChanged(double oldvalue, double newvalue)
     {
         if (!isLocalPlayer || newvalue <= NetworkTime.time) return;
 
         float usageDuration = (float)(newvalue - NetworkTime.time);
-        CurrentState = AbilityState.Active;
+
         RemainingTime = usageDuration;
-        AbilityStarted?.Invoke(usageDuration);
+    
     }
 
     [Server]

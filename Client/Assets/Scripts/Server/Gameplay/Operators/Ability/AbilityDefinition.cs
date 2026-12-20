@@ -10,7 +10,8 @@ namespace LostIsland.Operators
         [SerializeField] private Sprite icon;
         [SerializeField, Min(0f)] private float cooldown = 10;
         [SerializeField, Min(0f)] private float usageDuration = 0;
-
+        
+        
 
 
         public string DisplayName => displayName;
