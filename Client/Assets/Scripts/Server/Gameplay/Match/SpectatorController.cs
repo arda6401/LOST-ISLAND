@@ -4,9 +4,6 @@ using LostIsland.Core;
 using LostIsland.Player;
 using UnityEngine;
 
-
-
-
 namespace LostIsland.Match
 {
     public class SpectatorController : MonoBehaviour
@@ -14,12 +11,11 @@ namespace LostIsland.Match
         [SerializeField] private CameraTargetBinder cameraBinder;
         [SerializeField] private GameObject SpectatorUI;
 
-
-
         private PlayerEntity LocalPlayer;
         private PlayerEntity followed;
         private bool spectating;
 
+        #region Lifecycle
 
         private void Awake()
         {
@@ -33,8 +29,6 @@ namespace LostIsland.Match
             PlayerRegistry.Changed += OnRegistryChanged;
         }
 
-
-
         private void OnDisable()
         {
             LocalPlayerEvents.Spawned -= OnLocalSpawned;
@@ -43,6 +37,10 @@ namespace LostIsland.Match
             StopSpectating();
         }
 
+        #endregion
+
+        #region Player Events
+
         private void OnLocalSpawned(Transform player)
         {
             LocalPlayer = player.GetComponent<PlayerEntity>();
@@ -50,6 +48,7 @@ namespace LostIsland.Match
             if (LocalPlayer.health.IsDead)
                 OnLocalDied();
         }
+
         private void OnLocalDespawned()
         {
             if (LocalPlayer != null) LocalPlayer.health.Died -= OnLocalDied;
@@ -58,6 +57,7 @@ namespace LostIsland.Match
             StopSpectating();
 
         }
+
         private void OnLocalDied()
         {
             spectating = true;
@@ -72,6 +72,11 @@ namespace LostIsland.Match
         }
 
         private void OnFollowedDied() => FollowNext();
+
+        #endregion
+
+        #region Spectating
+
         public void FollowNext()
         {
             if (!spectating) return;
@@ -86,7 +91,6 @@ namespace LostIsland.Match
                 PlayerEntity candidate = PlayerRegistry.Get(index);
                 if (candidate == null || candidate == LocalPlayer || candidate.IsDead)
                     continue;
-
 
                 Follow(candidate);
                 return;
@@ -111,10 +115,6 @@ namespace LostIsland.Match
             if (SpectatorUI != null) SpectatorUI.SetActive(false);
         }
 
-
-
-
-
-
+        #endregion
     }
 }

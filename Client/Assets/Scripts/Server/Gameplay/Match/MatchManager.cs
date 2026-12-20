@@ -10,13 +10,10 @@ namespace LostIsland.Match
     {
         public static MatchManager Instance { get; private set; }
 
-
         [SyncVar(hook = nameof(OnStateChanged))]
         private MatchState state;
 
-
         [SerializeField] private MatchSettings settings;
-
 
         [SyncVar(hook = nameof(OnAliveCountChanged))]
         private int aliveCount;
@@ -28,12 +25,9 @@ namespace LostIsland.Match
         public double CountdownEndTime => countdownEndTime;
         public uint WinnerNetId => winnerNetId;
 
-
         public event Action<MatchState> StateChanged;
         public event Action<MatchState> ServerStateChanged;
         public event Action<int> AliveCountChanged;
-
-
 
         // only server
 
@@ -41,18 +35,13 @@ namespace LostIsland.Match
         private readonly HashSet<PlayerEntity> alive = new();
         private double endedAt;
 
-
         public Transform WaitPos;
 
+        #region Lifecycle
 
         private void Awake()
         {
             Instance = this;
-        }
-        private void OnDestroy()
-        {
-            if (Instance == this)
-                Instance = null;
         }
 
         public override void OnStartServer()
@@ -60,16 +49,18 @@ namespace LostIsland.Match
             base.OnStartServer();
             SetState(MatchState.Waiting);
         }
-     
 
-        private void OnAliveCountChanged(int oldV, int newV) => AliveCountChanged?.Invoke(newV);
-      
-        private void OnStateChanged(MatchState oldV, MatchState newV)
-    => StateChanged?.Invoke(newV);
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+        }
 
+        #endregion
+
+        #region Match Loop
 
         [ServerCallback]
-
 
         private void FixedUpdate()
         {
@@ -87,6 +78,11 @@ namespace LostIsland.Match
                     break;
             }
         }
+
+        #endregion
+
+        #region Server Match Flow
+
         [Server]
         private void SetState(MatchState state)
         {
@@ -115,7 +111,6 @@ namespace LostIsland.Match
             SetState(MatchState.InProgress);
         }
 
-
         [Server]
         private void EnterEnded()
         {
@@ -134,6 +129,7 @@ namespace LostIsland.Match
 
             player.playerMotor.TeleportTo(WaitPos.position, player.transform.rotation);
         }
+
         [Server]
         public void UnRegisterPlayer(PlayerEntity player)
         {
@@ -150,7 +146,15 @@ namespace LostIsland.Match
             if (alive.Count <= 1) EnterEnded();
         }
 
+        #endregion
 
+        #region SyncVar Callbacks
 
+        private void OnStateChanged(MatchState oldV, MatchState newV)
+    => StateChanged?.Invoke(newV);
+
+        private void OnAliveCountChanged(int oldV, int newV) => AliveCountChanged?.Invoke(newV);
+
+        #endregion
     }
 }
