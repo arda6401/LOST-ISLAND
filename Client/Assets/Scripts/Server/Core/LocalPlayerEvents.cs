@@ -7,9 +7,9 @@ namespace LostIsland.Core
         public static event Action<Transform> Spawned;
         public static event Action Despawned;
 
-
-
         public static Transform Current { get; private set; }
+
+        #region Player Events
 
         public static void RaiseSpawned(Transform player)
         {
@@ -23,5 +23,6 @@ namespace LostIsland.Core
             Despawned?.Invoke();
         }
 
+        #endregion
     }
 }

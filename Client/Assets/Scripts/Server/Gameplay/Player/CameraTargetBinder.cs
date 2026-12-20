@@ -7,9 +7,9 @@ namespace LostIsland.Player
     public class CameraTargetBinder : MonoBehaviour
     {
 
-
-
         private CinemachineCamera cam;
+
+        #region Lifecycle
 
         void Awake()
         {
@@ -18,13 +18,16 @@ namespace LostIsland.Player
             if (cam == null)
                 Debug.LogError("camera is not found!");
         }
+
         void Start()
         {
             LocalPlayerEvents.Spawned += SetTarget;
             LocalPlayerEvents.Despawned += ClearTarget;
         }
 
+        #endregion
 
+        #region Camera Targets
 
         public void SetTarget(Transform player)
         {
@@ -38,6 +41,6 @@ namespace LostIsland.Player
 
         }
 
-
+        #endregion
     }
 }

@@ -2,7 +2,6 @@ using System;
 
 using UnityEngine;
 
-
 namespace LostIsland.Inputs
 {
     [CreateAssetMenu(fileName = "InputReader", menuName = "LostIsland/Input Reader")]
@@ -14,6 +13,14 @@ namespace LostIsland.Inputs
         public event Action AbilityPressed;
         public Vector2 MoveInput { get; private set; }
         public Vector2 AimInput { get; private set; }
+
+        #region Lifecycle
+
+        private void OnDisable() => Disable();
+
+        #endregion
+
+        #region Input Control
 
         public void Enable()
         {
@@ -28,13 +35,6 @@ namespace LostIsland.Inputs
 
             actions.GamePlay.Enable();
         }
-
-        private void OnDisable() => Disable();
-
-
-
-
-
 
         public void Disable()
         {
@@ -55,27 +55,30 @@ namespace LostIsland.Inputs
             MoveChanged?.Invoke(MoveInput);
         }
 
+        public void TriggerAbility() => AbilityPressed?.Invoke();
 
+        #endregion
 
-
+        #region Input Callbacks
 
         private void OnMove(UnityEngine.InputSystem.InputAction.CallbackContext context)
         {
             MoveInput = context.ReadValue<Vector2>();
             MoveChanged?.Invoke(MoveInput);
         }
+
         private void OnAim(UnityEngine.InputSystem.InputAction.CallbackContext context)
         {
             AimInput = context.ReadValue<Vector2>();
             AimChanged?.Invoke(AimInput);
         }
+
         private void OnAbility(UnityEngine.InputSystem.InputAction.CallbackContext context)
         {
             AbilityPressed?.Invoke();
 
         }
 
-        public void TriggerAbility() => AbilityPressed?.Invoke();
-
+        #endregion
     }
 }
