@@ -2,7 +2,6 @@ using System;
 using Mirror;
 using UnityEngine;
 
-
 namespace LostIsland.Combat
 {
     public class Health : NetworkBehaviour, IDamageable
@@ -10,34 +9,31 @@ namespace LostIsland.Combat
 
         [SerializeField] private int maxHealth = 100;
 
-
         [SyncVar(hook = nameof(OnCurrentChanged))]
         private int current;
 
-
         public int Current => current;
-
 
         public int Max => maxHealth;
 
-
         public bool IsDead => current <= 0;
-        public bool IsFull() => current >= maxHealth;
 
-
-
-        public event Action<int, int> HealthChanged;
-        public event Action Died;
-        public event Action ServerDied;              // sadece sunucuda (maç sistemi için)
-
-
-
+        #region Lifecycle
 
         public override void OnStartServer()
         {
             current = maxHealth;
         }
 
+        #endregion
+
+        #region Health
+
+        public bool IsFull() => current >= maxHealth;
+
+        public event Action<int, int> HealthChanged;
+        public event Action Died;
+        public event Action ServerDied;              // sadece sunucuda (maç sistemi için)
 
         [Server]
         public void TakeDamage(int amount)
@@ -51,6 +47,7 @@ namespace LostIsland.Combat
                 ServerDied?.Invoke();
 
         }
+
         [Server]
         public bool TryHeal(int amount)
         {
@@ -60,7 +57,9 @@ namespace LostIsland.Combat
             return true;
         }
 
+        #endregion
 
+        #region SyncVar Callbacks
 
         private void OnCurrentChanged(int oldvalue, int newvalue)
         {
@@ -72,9 +71,6 @@ namespace LostIsland.Combat
             }
         }
 
-
-     
-
-      
+        #endregion
     }
 }

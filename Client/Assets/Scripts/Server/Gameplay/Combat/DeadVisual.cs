@@ -13,6 +13,8 @@ namespace LostIsland.Combat
 
         private Health health;
 
+        #region Lifecycle
+
         private void Awake() => health = GetComponent<Health>();
 
         public override void OnStartClient()
@@ -23,11 +25,17 @@ namespace LostIsland.Combat
 
         public override void OnStopClient() => health.Died -= Apply;
 
+        #endregion
+
+        #region Visuals
+
         private void Apply()
         {
             visual.localPosition = deadLocalPosition;
             visual.localRotation = Quaternion.Euler(deadLocalEuler);
-         
+
         }
+
+        #endregion
     }
 }

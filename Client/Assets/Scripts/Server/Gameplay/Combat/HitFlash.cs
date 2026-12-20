@@ -20,8 +20,7 @@ namespace LostIsland.Combat
         private float flashEndTime;
         private bool flashing;
 
-
-
+        #region Lifecycle
 
         void Awake()
         {
@@ -30,32 +29,20 @@ namespace LostIsland.Combat
 
         }
 
-
         public override void OnStartClient()
         {
             lastHealth = health.Current;
             health.HealthChanged += OnHealthChanged;
         }
+
         public override void OnStopClient()
         {
             health.HealthChanged -= OnHealthChanged;
         }
 
-        private void OnHealthChanged(int current, int max)
-        {
-            if (current < lastHealth) Flash();
-            lastHealth = current;
-        }
+        #endregion
 
-
-        private void Flash()
-        {
-            block.SetColor(BaseColorId, flashColor);
-            targetRenderer.SetPropertyBlock(block);
-            flashEndTime = Time.time + duration;
-            flashing = true;
-
-        }
+        #region Visual Updates
 
         [ClientCallback]
         private void Update()
@@ -66,5 +53,25 @@ namespace LostIsland.Combat
             flashing = false;
         }
 
+        private void Flash()
+        {
+            block.SetColor(BaseColorId, flashColor);
+            targetRenderer.SetPropertyBlock(block);
+            flashEndTime = Time.time + duration;
+            flashing = true;
+
+        }
+
+        #endregion
+
+        #region Events
+
+        private void OnHealthChanged(int current, int max)
+        {
+            if (current < lastHealth) Flash();
+            lastHealth = current;
+        }
+
+        #endregion
     }
 }
