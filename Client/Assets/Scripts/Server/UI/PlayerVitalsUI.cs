@@ -13,14 +13,14 @@ public class PlayerVitalsUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI HealthText;
     [SerializeField] private TextMeshProUGUI ShieldText;
 
-
     private Health health;
+
+    #region Lifecycle
 
     private void OnEnable()
     {
         LocalPlayerEvents.Spawned += OnPlayerSpawned;
         LocalPlayerEvents.Despawned += OnPlayerDespawned;
-
 
         if (LocalPlayerEvents.Current != null)
             Bind(LocalPlayerEvents.Current);
@@ -32,16 +32,19 @@ public class PlayerVitalsUI : MonoBehaviour
         LocalPlayerEvents.Despawned -= OnPlayerDespawned;
     }
 
+    #endregion
+
+    #region Player Events
 
     private void OnPlayerSpawned(Transform player)
     {
         Bind(player);
     }
+
     private void OnPlayerDespawned()
     {
         Unbind();
     }
-
 
     private void OnUpdateHealth(int current, int max)
     {
@@ -49,7 +52,9 @@ public class PlayerVitalsUI : MonoBehaviour
         HealthSlider.value = max > 0 ? (float)current / max : 0f;
     }
 
+    #endregion
 
+    #region Binding
 
     private void Bind(Transform player)
     {
@@ -64,8 +69,8 @@ public class PlayerVitalsUI : MonoBehaviour
         health.HealthChanged += OnUpdateHealth;
         OnUpdateHealth(health.Current, health.Max);
 
-
     }
+
     private void Unbind()
     {
         if (health == null) return;
@@ -75,5 +80,5 @@ public class PlayerVitalsUI : MonoBehaviour
 
     }
 
-
+    #endregion
 }

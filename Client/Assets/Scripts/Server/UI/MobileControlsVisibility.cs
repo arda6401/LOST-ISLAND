@@ -12,6 +12,8 @@ namespace LostIsland.UI
 
         private PlayerEntity localplayer;
 
+        #region Lifecycle
+
         private void OnEnable()
         {
             LocalPlayerEvents.Spawned += OnLocalSpawned;
@@ -25,6 +27,10 @@ namespace LostIsland.UI
             Unsubscribe();
         }
 
+        #endregion
+
+        #region Player Events
+
         private void OnLocalSpawned(Transform player)
         {
             localplayer = player.GetComponent<PlayerEntity>();
@@ -36,10 +42,16 @@ namespace LostIsland.UI
 
         private void OnLocalDied() => controlsRoot.SetActive(false);
 
+        #endregion
+
+        #region Binding
+
         private void Unsubscribe()
         {
             if (localplayer != null) localplayer.health.Died -= OnLocalDied;
             localplayer = null;
         }
+
+        #endregion
     }
 }

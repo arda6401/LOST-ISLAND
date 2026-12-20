@@ -4,7 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-
 public class AbilityUI : MonoBehaviour
 {
     private OperatorController operatorController;
@@ -18,9 +17,9 @@ public class AbilityUI : MonoBehaviour
     [SerializeField] private Image Bar;
     [SerializeField] private TextMeshProUGUI CountDownText;
 
-
     private AbilityDefinition ability;
 
+    #region Lifecycle
 
     private void OnEnable()
     {
@@ -40,6 +39,10 @@ public class AbilityUI : MonoBehaviour
         UnbindLocalPlayer();
     }
 
+    #endregion
+
+    #region Player Binding
+
     private void BindLocalPlayer(Transform player)
     {
         UnbindOperator();
@@ -48,7 +51,6 @@ public class AbilityUI : MonoBehaviour
         if (operatorController == null) return;
 
         operatorController.StateChanged += OnStateChanged;
-
 
         var def = operatorController.OperatorDefinition;
         ability = def != null ? def.Ability : null;
@@ -79,6 +81,9 @@ public class AbilityUI : MonoBehaviour
         //  ClearBar();
     }
 
+    #endregion
+
+    #region UI Updates
 
     private void OnStateChanged(AbilityState state)
     {
@@ -107,20 +112,27 @@ public class AbilityUI : MonoBehaviour
                 break;
         }
 
-
         if (Bar != null)
             Bar.fillAmount = total > 0f ? Mathf.Clamp01(remaining / total) : 0f;
         if (CountDownText != null)
             CountDownText.text = remaining > 0f ? remaining.ToString("F1") : string.Empty;
     }
-    public void UseAbility()
-    {
-        if (operatorController == null) return;
-        operatorController.RequestUseAbility();
-    }
+
     private void ClearBar()
     {
         if (Bar != null) Bar.fillAmount = 0f;
         if (CountDownText != null) CountDownText.text = string.Empty;
     }
+
+    #endregion
+
+    #region Actions
+
+    public void UseAbility()
+    {
+        if (operatorController == null) return;
+        operatorController.RequestUseAbility();
+    }
+
+    #endregion
 }

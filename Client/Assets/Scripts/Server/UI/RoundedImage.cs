@@ -45,6 +45,8 @@ public class RoundedImage : MonoBehaviour, IMaterialModifier
         }
     }
 
+    #region Lifecycle
+
     protected void OnEnable()
     {
         if (image != null)
@@ -90,6 +92,10 @@ public class RoundedImage : MonoBehaviour, IMaterialModifier
         }
     }
 
+    #endregion
+
+    #region Material
+
     public Material GetModifiedMaterial(Material baseMaterial)
     {
         if (!enabled)
@@ -122,9 +128,9 @@ public class RoundedImage : MonoBehaviour, IMaterialModifier
         // Update custom material properties
         Rect rect = rectTransform.rect;
         m_CustomMaterial.SetVector("_RectParams", new Vector4(rect.width, rect.height, 0, 0));
-        
-        Vector4 finalRadii = useUniformRadius 
-            ? new Vector4(uniformRadius, uniformRadius, uniformRadius, uniformRadius) 
+
+        Vector4 finalRadii = useUniformRadius
+            ? new Vector4(uniformRadius, uniformRadius, uniformRadius, uniformRadius)
             : cornerRadii;
         m_CustomMaterial.SetVector("_CornerRadii", finalRadii);
         m_CustomMaterial.SetFloat("_BorderWidth", borderWidth);
@@ -145,4 +151,6 @@ public class RoundedImage : MonoBehaviour, IMaterialModifier
             m_CustomMaterial = null;
         }
     }
+
+    #endregion
 }
