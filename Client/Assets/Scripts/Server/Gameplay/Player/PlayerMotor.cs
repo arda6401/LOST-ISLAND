@@ -14,6 +14,7 @@ namespace LostIsland.Player
 
         private float verticalVelocity;
         private CharacterController controller;
+        private NetworkTransformBase netTransform; 
         private PlayerInputSender input;
         private Health health;
 
@@ -24,6 +25,7 @@ namespace LostIsland.Player
             controller = GetComponent<CharacterController>();
             input = GetComponent<PlayerInputSender>();
             health = GetComponent<Health>();
+            netTransform = GetComponent<NetworkTransformReliable>();
         }
 
 
@@ -37,7 +39,7 @@ namespace LostIsland.Player
         public override void OnStartServer()
         {
             base.OnStartServer();
-            health.ServerDied += OnDied; 
+            health.ServerDied += OnDied;
         }
         public override void OnStopServer()
         {
@@ -46,12 +48,10 @@ namespace LostIsland.Player
         }
 
         [ServerCallback]
-
-
         private void FixedUpdate()
         {
 
-            if(health.IsDead) return;
+            if (health.IsDead) return;
 
             float dt = Time.fixedDeltaTime;
             Vector2 Move = input.GetMove(moveParams.inputTimeout);
@@ -70,16 +70,27 @@ namespace LostIsland.Player
             controller.Move(velocity * Time.fixedDeltaTime);
 
 
-            Quaternion target = Quaternion.Euler(0f,input.ServerAimAngle,0f);
+            Quaternion target = Quaternion.Euler(0f, input.ServerAimAngle, 0f);
             transform.rotation = Quaternion.RotateTowards(
-                transform.rotation,target,moveParams.turnSpeed * dt);
-                            
-        }
+                transform.rotation, target, moveParams.turnSpeed * dt);
 
+        }
         private void OnDied()
         {
-             controller.enabled = false;
-             Debug.Log($"[Server] {name} died");
+            controller.enabled = false;
+            Debug.Log($"[Server] {name} died");
         }
+
+        [Server]
+        public void TeleportTo(Vector3 pos, Quaternion rot)
+        {
+            bool wasEnabled = controller.enabled;
+            controller.enabled = false;
+            transform.SetPositionAndRotation(pos, rot);
+            controller.enabled = wasEnabled;
+            netTransform.ServerTeleport(pos,rot);
+        }
+
+
     }
 }

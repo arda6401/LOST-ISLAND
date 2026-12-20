@@ -10,11 +10,15 @@ namespace LostIsland.Match
     {
         public static MatchManager Instance { get; private set; }
 
-        [SyncVar(hook = nameof(OnStateChanged))]
-        public MatchState state;
-        //[SerializeField] private matchse
 
-        [SyncVar]
+        [SyncVar(hook = nameof(OnStateChanged))]
+        private MatchState state;
+
+
+        [SerializeField] private MatchSettings settings;
+
+
+        [SyncVar(hook = nameof(OnAliveCountChanged))]
         private int aliveCount;
 
         [SyncVar] private double countdownEndTime;
@@ -26,6 +30,7 @@ namespace LostIsland.Match
 
 
         public event Action<MatchState> StateChanged;
+        public event Action<MatchState> ServerStateChanged;
         public event Action<int> AliveCountChanged;
 
 
@@ -35,6 +40,9 @@ namespace LostIsland.Match
         private readonly HashSet<PlayerEntity> players = new();
         private readonly HashSet<PlayerEntity> alive = new();
         private double endedAt;
+
+
+        public Transform WaitPos;
 
 
         private void Awake()
@@ -50,18 +58,14 @@ namespace LostIsland.Match
         public override void OnStartServer()
         {
             base.OnStartServer();
-            state = MatchState.Waiting;
+            SetState(MatchState.Waiting);
         }
+     
 
-
+        private void OnAliveCountChanged(int oldV, int newV) => AliveCountChanged?.Invoke(newV);
+      
         private void OnStateChanged(MatchState oldV, MatchState newV)
-        {
-            StateChanged?.Invoke(newV);
-        }
-        private void OnAliveCountChanged(int oldV, int newV)
-        {
-            AliveCountChanged?.Invoke(newV);
-        }
+    => StateChanged?.Invoke(newV);
 
 
         [ServerCallback]
@@ -71,10 +75,81 @@ namespace LostIsland.Match
         {
             switch (state)
             {
-              case MatchState.Waiting:
-              break;
+                case MatchState.Waiting:
+                    if (players.Count >= settings.MinPlayer) EnterCountdown();
+                    break;
+                case MatchState.Countdown:
+                    if (NetworkTime.time >= countdownEndTime) EnterInProgress();
+                    break;
+                case MatchState.InProgress:
+                    break;
+                case MatchState.Ended:
+                    break;
             }
         }
+        [Server]
+        private void SetState(MatchState state)
+        {
+            if (this.state == state) return;
+
+            this.state = state;
+            ServerStateChanged?.Invoke(this.state);
+        }
+
+        [Server]
+        private void EnterCountdown()
+        {
+            countdownEndTime = NetworkTime.time + settings.CountdownSeconds;
+            SetState(MatchState.Countdown);
+        }
+
+        [Server]
+        private void EnterInProgress()
+        {
+            alive.Clear();
+            foreach (var p in players)
+                alive.Add(p);
+
+            aliveCount = alive.Count;
+
+            SetState(MatchState.InProgress);
+        }
+
+
+        [Server]
+        private void EnterEnded()
+        {
+            winnerNetId = 0;
+            foreach (var p in alive)
+                winnerNetId = p.netId;
+
+            endedAt = NetworkTime.time;
+            SetState(MatchState.Ended);
+        }
+
+        [Server]
+        public void RegisterPlayer(PlayerEntity player)
+        {
+            if (!players.Add(player)) return;
+
+            player.playerMotor.TeleportTo(WaitPos.position, player.transform.rotation);
+        }
+        [Server]
+        public void UnRegisterPlayer(PlayerEntity player)
+        {
+            players.Remove(player);
+
+        }
+
+        [Server]
+        private void OnPlayerDied(PlayerEntity player)
+        {
+            if (state != MatchState.InProgress) return;
+            if (!alive.Remove(player)) return;
+            aliveCount = alive.Count;
+            if (alive.Count <= 1) EnterEnded();
+        }
+
 
 
     }

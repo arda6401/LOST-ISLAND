@@ -1,9 +1,14 @@
- using UnityEngine;
+using UnityEngine;
 
-[CreateAssetMenu(fileName = "MatchSettings", menuName = "MatchSettings", order = 0)]
-public class MatchSettings : ScriptableObject
+
+namespace LostIsland.Match
 {
-      public int MinPlayer = 2;
-      public int Countdown= 10;
-      
+
+    [CreateAssetMenu(fileName = "MatchSettings", menuName = "MatchSettings", order = 0)]
+    public class MatchSettings : ScriptableObject
+    {
+        public int MinPlayer = 2;
+        public float CountdownSeconds = 10;
+    }
+
 }
