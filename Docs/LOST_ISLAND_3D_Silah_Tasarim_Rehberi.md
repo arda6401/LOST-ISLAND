@@ -1,5 +1,9 @@
 # LOST ISLAND
 
+## Güncel durum — 23 Aralık 2026
+
+Bu belge görsel tasarım hedeflerini kaydeder. Belgede yer alan konseptlerin tamamının Unity’ye aktarıldığı veya son hâline getirildiği doğrulanmadı. Genel çevre ve görsel tutarlılık için [çevre rehberine](LOST_ISLAND_3D_Cevre_ve_Harita_Varliklari_Tasarim_Rehberi.md) bakın.
+
 ## 3D Silah Tasarım Rehberi
 
 **Belge türü:** Sanat yönetimi ve modelleme standardı\

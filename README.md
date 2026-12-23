@@ -43,18 +43,17 @@
 
 ## 🧪 Prototipte Şu An Neler Var?
 
-Proje şu anda çok oyunculu çatışma ve basit loot/envanter prototipi aşamasında. Aşağıdakiler kod ve sahnede mevcut; uçtan uca test edilmiş veya tamamlanmış oyun özellikleri olarak değerlendirilmemelidir:
+Aşağıdaki özellikler kodda veya sahnede bulunuyor. Oyun içi davranışların ve yük altında çalışmanın tümü doğrulanmış değildir.
 
-- Mirror tabanlı oyuncu bağlantısı ve komut satırı argümanıyla dedicated server başlatma iskeleti.
-- Sunucuya gönderilen hareket ve nişan girdileri; sunucuda karakter hareketi, mermi çarpışması ve hasar hesabı.
-- Senkronize can ve ölüm durumu, hasar alınca görsel tepki ve ölüm görseli.
-- Silah tanımları, silah toplama, iki slotlu silah envanteri, slot başına mermi ve ateş ederken mermi tüketimi.
-- Silah ikonu ve mermi sayısını gösteren slot arayüzü ile can slider/metin arayüzü.
-- Eşya tanımları ve `ItemDatabase`; ağırlıklı `LootTable`, hold-to-pickup `WorldItem`, hold-to-open `LootChest` ve sağlık eşyası.
-- Hold etkileşim ilerleme göstergesi, `RingZone`, yerel oyuncu yaşam döngüsü, ölümden sonra izleyici modu ve mobil kontrolleri gizleme.
-- `NodeAgent` .NET konsol paneli ve `ControlPanel` React yönetim paneli (şu an mock/simülasyon verisiyle).
+- Mirror/KCP bağlantısı, sunucu başlatma ve oyuncu kayıt akışı.
+- Oyuncu hareketi, can, ölüm, izleyici ve iki slotlu envanter prototipi.
+- `MatchManager` içinde Waiting, Countdown, InProgress ve Ended durumları. `MatchSettings` minimum oyuncu ve geri sayım süresini tanımlar.
+- `SpawnPoint` oyuncu başlangıç noktalarını, `LootSpawner` ve `LootSpawnPoint` ise maç başlangıcındaki ganimet üretimini destekler. Dünya eşyalarının görselleri `ItemSpinner` ile döner.
+- Yerel oyuncu görselleri için `LocalSilhouetteLayer`, Mobile Renderer üzerinde stencil tabanlı siluet geçişleri ve `SilhouetteOccluder` katmanı.
+- Bekleme ve geri sayım arayüzü için `WaitUI` ve `CountdownRing`; operatör ve iz tarama yeteneği için prototip kodu.
+- `NodeAgent` .NET konsol paneli ve `ControlPanel` React yönetim paneli.
 
-Henüz uygulanmış maç eşleştirme/backend servisi, çoklu maç sunucu tahsisi, daralan güvenli alan, operatör yetenekleri, tamamlanmış maç döngüsü, ayrı mühimmat envanteri ve genel eşya/stack envanteri yok. Backend ve çoklu game server taslağı için [teknik plana](Docs/README_DEV_PLAN.md#13-backend-ve-çoklu-game-server-taslağı) bakın.
+Tam maç döngüsü, güvenli alan, çoklu sunucu tahsisi ve eşleştirme hedefleri için [teknik planı](Docs/README_DEV_PLAN.md) inceleyin. Bunların tamamlandığı veya üretime hazır olduğu varsayılmamalıdır.
 
 ---
 
@@ -212,34 +211,24 @@ LOST ISLAND, yüksek rekabetçi adalet, yüksek sunucu performansı ve bakım ko
 
 ## 📁 Proje Dizin Yapısı
 
-```bash
+```text
 LOST ISLAND/
-├── Client/                     # Unity 6 Projesi (Client & Dedicated Server)
+├── Client/                 Unity projesi
 │   ├── Assets/
-│   │   ├── Input/              # PlayerInput.inputactions + LostIsland.Input.asmdef
-│   │   ├── Scripts/            # Projeye özel C# kodu (modüler .asmdef katmanları)
-│   │   │   ├── NodeAgent/      # Unity ↔ NodeAgent TCP IPC katmanı (LostIsland.NodeAgent.asmdef)
-│   │   │   └── Server/
-│   │   │       ├── Core/       # Nişan ve yerel oyuncu yardımcıları (LostIsland.Core.asmdef)
-│   │   │       ├── Definitions/# Item, silah, mühimmat, sağlık, loot ve IItemCollector (LostIsland.Definitions.asmdef)
-│   │   │       ├── Gameplay/   # Oyuncu, etkileşim, çatışma, silah, loot, maç (LostIsland.GamePlay.asmdef)
-│   │   │       ├── Networking/ # Mirror sunucu başlatma köprüsü (LostIsland.Networking.asmdef)
-│   │   │       └── UI/         # Can, slot, etkileşim ve alan arayüzleri (LostIsland.UI.asmdef)
-│   │   ├── _Project/Data/      # ScriptableObject veri varlıkları
-│   │   ├── Prefabs/            # Oyuncu, sandık, WorldItem ve efekt prefab'ları
-│   │   ├── Scenes/             # Test/prototip sahneleri
-│   │   ├── Resources/          # ItemDatabase gibi Resources ile yüklenen varlıklar
-│   │   ├── Mirror/             # Mirror ve KCP ağ kütüphanesi
-│   │   └── Plugins/            # Üçüncü taraf eklentiler (DOTween vb.)
-│   ├── Packages/               # Unity paket tanımları (manifest.json)
-│   └── ProjectSettings/        # Proje, girdi, fizik ve kalite ayarları
-├── Docs/                       # Detaylı mimari ve tasarım dokümantasyonları
-│   ├── README_LOST ISLAND.md   # Kapsamlı Oyun Tasarımı Dokümanı (GDD)
-│   └── README_DEV_PLAN.md      # Teknik Mimari ve Geliştirme Planı
-├── NodeAgent/                  # .NET konsol tabanlı sunucu/node paneli
-├── ControlPanel/               # React + TypeScript + Vite yönetim paneli
-├── .gitignore                  # Unity, .NET ve web için optimize edilmiş kurallar
-└── README.md                   # Ana proje tanıtımı (bu dosya)
+│   │   ├── Scripts/        Oyun kodu, arayüz ve NodeAgent bağlantısı
+│   │   ├── Prefabs/        Oyuncu, sandık ve dünya eşyaları
+│   │   ├── Scenes/         SampleScene ve prototip sahneleri
+│   │   ├── Settings/       URP renderer ve pipeline ayarları
+│   │   └── _Project/       Projeye özel veri ve içerik
+│   ├── Packages/           Unity paket tanımları
+│   └── ProjectSettings/    Unity proje ayarları
+├── Art/                    Sanat kaynakları ve dışa aktarılan modeller
+├── Design/                 Tasarım taslakları
+├── Docs/                   Tasarım ve teknik plan belgeleri
+├── NodeAgent/              .NET konsol uygulaması
+├── ControlPanel/           React, TypeScript ve Vite paneli
+├── Tools/                  Proje araçları
+└── README.md
 ```
 
 ---
@@ -294,3 +283,5 @@ LOST ISLAND/
 Tasarım kararları ve teknik ayrıntılar hakkında daha fazla bilgi için `Docs` klasörünü inceleyebilirsiniz:
 - 📖 [Oyun Tasarımı Dokümanı (GDD)](Docs/README_LOST%20ISLAND.md)
 - 🛠️ [Teknik Mimari ve Geliştirme Planı](Docs/README_DEV_PLAN.md)
+- 🌴 [3D Çevre ve Harita Varlıkları Tasarım Rehberi](Docs/LOST_ISLAND_3D_Cevre_ve_Harita_Varliklari_Tasarim_Rehberi.md)
+- 🎨 [3D Silah Tasarım Rehberi](Docs/LOST_ISLAND_3D_Silah_Tasarim_Rehberi.md)

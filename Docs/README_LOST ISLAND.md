@@ -1,10 +1,21 @@
 # LOST ISLAND
 
+## Güncel durum — 23 Aralık 2026
+
+Bu GDD tasarım hedeflerini anlatır. Prototipte maçın bekleme, geri sayım, başlama ve bitiş durumları; oyuncu ve ganimet başlangıç noktaları; bekleme arayüzü ve yerel oyuncu silueti için kod bulunuyor.
+
+- `SampleScene` içinde bekleme adası ve prototip harita kullanılıyor.
+- Operatör ve iz tarama sistemi prototip aşamasında. Kadronun tamamı ve yetenek dengesi doğrulanmış kabul edilmemeli.
+- Yerel siluet Mobile Renderer üzerinde seçili engel katmanına göre yapılandırılıyor. PC ayarları ayrı.
+- Tam güvenli alan döngüsü, eşleştirme ve çoklu sunucu tahsisi tasarım hedefleri arasında.
+
+Belgedeki süreler, oyuncu sayıları ve bölge düzenleri ayrıca doğrulanmadıkça tasarım önerisidir.
+
 > **Proje türü:** Karakter tabanlı Battle Royale  
 > **Görsel stil:** Dengeli Stylized 3D  
 > **Kamera:** İzometrik (Orthographic)  
 > **Oyun motoru:** Unity 6 + URP  
-> **Doküman sürümü:** 0.4  
+> **Doküman sürümü:** 0.5
 > **Durum:** Konsept + oynanabilir çok oyunculu prototip (dikey kesit devam ediyor)
 
 LOST ISLAND, yakın gelecekte geçen; oyuncuların maç öncesinde özel yeteneklere sahip operatörler seçtiği, maç sırasında silah ve ekipman topladığı, daralan savaş alanında hayatta kalmaya çalıştığı izometrik bir Battle Royale oyunudur.
@@ -644,10 +655,10 @@ Assets/
 3. **Event-Driven Çatışma:** Hitscan silah atışı, `IDamageable`, `OnHealthChanged` ve `OnHitConfirmed` olayları. — Kısmi; projectile/SphereCast ve C# eventleri var, hitscan ve isabet onay eventi yok.
 4. **Reaktif Arayüz:** Sıfır polling ile çalışan dinamik can barı ve mühimmat sayacı. — Kısmi; can ve slot UI event abonelikleriyle güncelleniyor.
 5. **Loot ve Envanter:** Sandık açma, silah toplama ve mühimmat eşitleme. — Kısmi; silah/sağlık loot'u ve iki slotlu envanter var, ayrı mühimmat envanteri yok.
-6. **Operatör Sistemi:** İZ operatörünün aktif (İz Taraması) ve pasif yeteneği. — Henüz yok.
+6. **Operatör Sistemi:** Aktif yetenek ve iz tarama prototipi var. Pasif yetenek ve tam kadro doğrulanmadı.
 7. **AURA Güvenli Alanı:** Zaman ayarlı daralan çember ve alan hasarı eventleri. — Henüz yok; yalnızca istemci tarafı `RingZone` görseli var.
 8. **Ağ Doğrulaması:** Dedicated Server üzerinde hareket, vuruş ve maç döngüsü kontrolü. — Kısmi; hareket/vuruş sunucu otoriteli, maç döngüsü yok.
-9. **Maç Durum Makinesi:** Lobi, geri sayım, aktif çatışma, eleme ve sonuç ekranı. — Henüz yok.
+9. **Maç Durum Makinesi:** Waiting, Countdown, InProgress ve Ended durumları mevcut. Sonuç ekranı ve tam maç döngüsü doğrulanmadı.
 
 ---
 
@@ -658,7 +669,7 @@ Assets/
 ### İlk oynanabilir prototipte bulunacaklar
 
 - **AURA-01'in küçük bir blockout sürümü:** Henüz yok; test sahnesi kullanılıyor.
-- **Tek oynanabilir karakter: İZ:** Yok; operatör sistemi henüz uygulanmadı.
+- **Tek oynanabilir karakter: İZ:** Operatör ve iz tarama prototipi var. Nihai karakter kapsamı doğrulanmadı.
 - **İzometrik kamera:** Mevcut.
 - **Yürüme ve nişan alma:** Mevcut; koşma ayrı bir hız durumu olarak yok.
 - **Tek temel silah:** Prototipte AR ve Breaker silah tanımları var.

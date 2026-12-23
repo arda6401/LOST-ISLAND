@@ -1,5 +1,11 @@
 # LOST ISLAND
 
+## Güncel durum — 23 Aralık 2026
+
+Rehber çevre sanatının hedef standardını tanımlar. `Art/Environment/Village/House_A` altında Blender kaynağı, FBX, dokular ve önizleme bulunuyor. Unity prototip sahnesinde bekleme adası ve çevre varlıkları kullanılıyor.
+
+Siluet testi için yalnızca ilgili yüzeyler `SilhouetteOccluder` katmanına alınmalı. Bu katman Mobile Renderer’ın Opaque ve Prepass maskelerinde açık kalmalı. Görsel sonucu oyun kamerasında ayrıca kontrol edin.
+
 ## 3D Çevre ve Harita Varlıkları Tasarım Rehberi
 
 **Belge türü:** Sanat yönetimi ve çevre modelleme standardı\

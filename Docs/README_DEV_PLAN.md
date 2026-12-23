@@ -1,13 +1,27 @@
 # LOST ISLAND — Teknik Mimari ve Geliştirme Planı
 
-**Doküman sürümü:** 2.1  
+## Güncel durum — 23 Aralık 2026
+
+Bu belge hedef mimariyi de içerir. Aşağıdaki durum kod ve ayar dosyalarına dayanır.
+
+- Unity sürümü `6000.6.7f1`, URP sürümü `17.6.0`. Mobile ve PC için ayrı render pipeline ve renderer varlıkları bulunuyor.
+- `MatchManager` Waiting, Countdown, InProgress ve Ended geçişlerini yönetiyor. `MatchSettings` minimum oyuncu ve geri sayım değerlerini içeriyor.
+- `SpawnPoint` oyuncu başlangıç konumlarını sağlıyor. `LootSpawner`, maç başladığında `LootSpawnPoint` olasılıklarını ve tablolarını kullanıyor.
+- `WorldItem` istemci görselini eşya tanımından oluşturuyor ve mevcut modelin parent ve yerel dönüşümünü koruyor. `ItemSpinner` dönen görsel kapsayıcısını yönetiyor.
+- `WaitUI` bekleme ve geri sayım arayüzünü, `CountdownRing` halka çizimini sağlıyor. Operatör yeteneği için `OperatorController` ve `Ability_TrackScan` prototipleri mevcut.
+- `LocalSilhouetteLayer` yerel oyuncu olaylarını dinliyor. Mobile Renderer üzerindeki SilhouetteOccluder ve Siluet geçişleri stencil kullanıyor. PC Renderer ayrı yapılandırılıyor.
+- NodeAgent ve ControlPanel ayrı yardımcı uygulamalar. Çoklu maç tahsisi ve eşleştirme akışı hedef tasarım olarak kalıyor.
+
+Bu durum listesi uçtan uca test veya performans onayı içermiyor. Aşağıdaki mimari örnekler gelecekteki hedefleri de gösterir.
+
+**Doküman sürümü:** 2.2
 **Motor:** Unity 6 + URP  
 **Ağ:** Mirror + KCP Transport  
 **Fizik ve simülasyon:** Unity Physics (Authoritative Dedicated Server)  
 **Yazılım Mimarisi:** Olay Güdümlü Mimari (Event-Driven Architecture), ScriptableObject Architecture, SOLID  
 **Geliştirme yaklaşımı:** Önce decoupled çekirdek sistemler ve oynanabilir dikey kesit (vertical slice), ardından ağ optimizasyonu ve backend
 
-> **Uygulama durumu (doküman 2.1):** Bu doküman hedef mimariyi ve alınan kararları tanımlar. Mevcut prototipte projeye özel `.asmdef` katmanları (`Core`, `Definitions`, `GamePlay`, `Networking`, `UI`, `NodeAgent`, `Input`) uygulanmıştır; `EventBus`, `ScriptableObject GameEvent` altyapısı ve merkezi `ObjectPool` ise henüz uygulanmadı. Sistemler şimdilik C# eventleri, Mirror `SyncVar`/`Command`/`ClientRpc` ve arayüz/event tabanlı bileşen referanslarıyla çalışıyor.
+> **Uygulama durumu (doküman 2.2):** Bu doküman hedef mimariyi ve alınan kararları tanımlar. Mevcut prototipte projeye özel `.asmdef` katmanları (`Core`, `Definitions`, `GamePlay`, `Networking`, `UI`, `NodeAgent`, `Input`) uygulanmıştır; `EventBus`, `ScriptableObject GameEvent` altyapısı ve merkezi `ObjectPool` ise henüz uygulanmadı. Sistemler şimdilik C# eventleri, Mirror `SyncVar`/`Command`/`ClientRpc` ve arayüz/event tabanlı bileşen referanslarıyla çalışıyor.
 
 ---
 
@@ -317,7 +331,7 @@ LOST ISLAND/
 3. **Performans:** Çatışma anında hiçbir mermi veya parçacık efekti için `Instantiate/Destroy` çağrılmaması (Object Pooling zorunlu).
 4. **Oynanış:** İki istemcinin dedicated server'a bağlanarak izometrik açıda hareket edebilmesi, silah toplayıp birbirine ateş edebilmesi, hasarın ve eleme durumunun reaktif HUD'a kusursuz yansıması.
 
-**Mevcut durum:** Hareket, çatışma, can/ölüm, silah toplama, iki slotlu envanter ve basit loot akışı prototipte mevcut. Buna karşılık Object Pooling, EventBus/SO GameEvent, maç durum makinesi ve AURA güvenli alanı henüz uygulanmadı; bu nedenle kabul kriterleri tamamlanmış sayılmaz.
+**Mevcut durum:** Hareket, çatışma, can/ölüm, silah toplama, iki slotlu envanter ve basit loot akışı prototipte mevcut. Buna karşılık merkezi Object Pooling, EventBus/SO GameEvent ve AURA güvenli alanı henüz uygulanmadı; bu nedenle kabul kriterleri tamamlanmış sayılmaz.
 
 ---
 

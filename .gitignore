@@ -77,3 +77,11 @@ crashlytics-build.properties
 # .NET build outputs
 NodeAgent/bin/
 NodeAgent/obj/
+
+# Local backups, shortcuts and test captures
+/_LocalIgnored/
+*.blend1
+*.blend2
+*.ps1
+*.svg
+*.svg.meta
