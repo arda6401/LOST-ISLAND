@@ -41,11 +41,14 @@ namespace LostIsland.Player
         {
             base.OnStartServer();
             MatchManager.Instance?.RegisterPlayer(this);
+
+            health.ServerDied += HandleServerDied;
         }
 
         public override void OnStopServer()
         {
             MatchManager.Instance?.UnRegisterPlayer(this);
+            health.ServerDied -= HandleServerDied;
             base.OnStopServer();
         }
 
@@ -58,6 +61,9 @@ namespace LostIsland.Player
 
             PlayerRegistry.Remove(this);
         }
+
+        private void HandleServerDied() => MatchManager.Instance?.OnPlayerDied(this);
+
 
         public bool IsHealthFull() => health.IsFull();
 

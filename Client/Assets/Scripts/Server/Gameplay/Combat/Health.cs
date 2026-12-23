@@ -68,6 +68,7 @@ namespace LostIsland.Combat
             if (oldvalue > 0 && newvalue <= 0)
             {
                 Died?.Invoke();
+                
             }
         }
 

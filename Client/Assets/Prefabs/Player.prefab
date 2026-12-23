@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5882441400618815472}
   - component: {fileID: 3642288381071717448}
   - component: {fileID: 7431978978040099482}
+  - component: {fileID: 2343934740593127052}
   m_Layer: 0
   m_Name: PlayerVisual
   m_TagString: Untagged
@@ -90,6 +91,19 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2343934740593127052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528963157026672980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c8f091aeb293d24285c099636208fa3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  playerVisual: {fileID: 5882441400618815472}
 --- !u!1 &3023292276116320426
 GameObject:
   m_ObjectHideFlags: 0
@@ -114,7 +128,7 @@ GameObject:
   - component: {fileID: 3628763290777747282}
   - component: {fileID: 301135324427709096}
   - component: {fileID: 8395930478143053534}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -429,7 +443,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6832034492930844792}
   - component: {fileID: 4107396507223074403}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: AimLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}

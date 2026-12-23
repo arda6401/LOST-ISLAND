@@ -86,12 +86,15 @@ namespace LostIsland.Items
             if (def.ItemPrefab != null)
             {
                 Transform oldModel = ModelRoot != null ? ModelRoot.transform : null;
+                Transform modelParent = oldModel != null && oldModel.parent != null
+                    ? oldModel.parent
+                    : transform;
                 Vector3 localPosition = oldModel != null ? oldModel.localPosition : Vector3.zero;
                 Quaternion localRotation = oldModel != null ? oldModel.localRotation : Quaternion.identity;
                 Vector3 localScale = oldModel != null ? oldModel.localScale : Vector3.one;
 
                 if (ModelRoot != null) Destroy(ModelRoot);
-                ModelRoot = Instantiate(def.ItemPrefab, transform);
+                ModelRoot = Instantiate(def.ItemPrefab, modelParent, false);
                 ModelRoot.transform.localPosition = localPosition;
                 ModelRoot.transform.localRotation = localRotation;
                 ModelRoot.transform.localScale = localScale;

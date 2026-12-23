@@ -24,6 +24,7 @@ namespace LostIsland.Match
         public MatchState State => state;
         public double CountdownEndTime => countdownEndTime;
         public uint WinnerNetId => winnerNetId;
+        public int GetMinPlayer => settings.MinPlayer;
 
         public event Action<MatchState> StateChanged;
         public event Action<MatchState> ServerStateChanged;
@@ -108,6 +109,8 @@ namespace LostIsland.Match
 
             aliveCount = alive.Count;
 
+            SpawnPlayers();
+
             SetState(MatchState.InProgress);
         }
 
@@ -136,9 +139,36 @@ namespace LostIsland.Match
             players.Remove(player);
 
         }
+        [Server]
+        private void SpawnPlayers()
+        {
+            var points = new List<SpawnPoint>(SpawnPoint.All);
+
+            if (points.Count == 0)
+            {
+                Debug.LogError("Sahnede SpawnPoint yok!");
+                return;
+            }
+
+            if (points.Count < players.Count)
+                Debug.LogError($"Spawn noktası yetersiz: {points.Count} nokta, {players.Count} oyuncu");
+
+
+            for (int i = points.Count - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                (points[i], points[j]) = (points[j], points[i]);
+            }
+            int index = 0;
+            foreach (var p in players)
+            {
+                var point = points[index++ % points.Count];
+                p.playerMotor.TeleportTo(point.Position, point.Rotation);
+            }
+        }
 
         [Server]
-        private void OnPlayerDied(PlayerEntity player)
+        public void OnPlayerDied(PlayerEntity player)
         {
             if (state != MatchState.InProgress) return;
             if (!alive.Remove(player)) return;
@@ -151,7 +181,11 @@ namespace LostIsland.Match
         #region SyncVar Callbacks
 
         private void OnStateChanged(MatchState oldV, MatchState newV)
-    => StateChanged?.Invoke(newV);
+        {
+            Debug.Log($"[MATCH MANAGER] CURRENT STATE: {oldV} -> {newV}");
+            StateChanged?.Invoke(newV);
+
+        }
 
         private void OnAliveCountChanged(int oldV, int newV) => AliveCountChanged?.Invoke(newV);
 
