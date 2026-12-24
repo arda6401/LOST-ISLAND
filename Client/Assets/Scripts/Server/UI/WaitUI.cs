@@ -70,12 +70,18 @@ namespace LostIsland.UI
             StartDots();
             PlayerRegistry.Changed += Refresh;             // senin event adın
             Refresh();
-            OnMatchStateChanged(MatchManager.Instance.State);
+            var matchManager = MatchManager.Instance;
+            if (matchManager != null)
+            {
+                matchManager.StateChanged += OnMatchStateChanged;
+                OnMatchStateChanged(matchManager.State);
+            }
         }
         private void OnDisable()
         {
             PlayerRegistry.Changed -= Refresh;
-            MatchManager.Instance.StateChanged -= OnMatchStateChanged;
+            if (MatchManager.Instance != null)
+                MatchManager.Instance.StateChanged -= OnMatchStateChanged;
             StopDots();
         }
 
