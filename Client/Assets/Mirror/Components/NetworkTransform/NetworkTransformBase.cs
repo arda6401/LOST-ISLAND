@@ -339,6 +339,8 @@ namespace Mirror
             //         so the server should be able to reset position if needed.
 
             // TODO what about host mode?
+            // The host shares the server object, which was already teleported.
+            if (isServer) return;
             OnTeleport(destination);
         }
 
@@ -355,6 +357,8 @@ namespace Mirror
             //         so the server should be able to reset position if needed.
 
             // TODO what about host mode?
+            // Avoid resetting the host's transform compression state a second time.
+            if (isServer) return;
             OnTeleport(destination, rotation);
         }
 
