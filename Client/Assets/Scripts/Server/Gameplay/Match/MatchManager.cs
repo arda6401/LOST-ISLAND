@@ -71,7 +71,8 @@ namespace LostIsland.Match
                     if (players.Count >= settings.MinPlayer) EnterCountdown();
                     break;
                 case MatchState.Countdown:
-                    if (NetworkTime.time >= countdownEndTime) EnterInProgress();
+                    if (players.Count < settings.MinPlayer) SetState(MatchState.Waiting);
+                    else if (NetworkTime.time >= countdownEndTime) EnterInProgress();
                     break;
                 case MatchState.InProgress:
                     break;
