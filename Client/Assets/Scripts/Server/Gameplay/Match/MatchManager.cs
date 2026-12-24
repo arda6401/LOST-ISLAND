@@ -138,6 +138,7 @@ namespace LostIsland.Match
         public void UnRegisterPlayer(PlayerEntity player)
         {
             players.Remove(player);
+            OnPlayerDied(player); // protip için. normal şartlarda bot devreye giricek veya karakter oyunda kalacak.
 
         }
         [Server]
