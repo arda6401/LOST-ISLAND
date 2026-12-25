@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LostIsland.Player;
+using LostIsland.Tracking;
 using Mirror;
 using UnityEngine;
 
@@ -84,6 +86,49 @@ namespace LostIsland.Match
         #endregion
 
         #region Server Match Flow
+
+
+        [ContextMenu("Reset Match")]
+        private void ResetMatch()
+        {
+            if (!NetworkServer.active) return;
+            SetState(MatchState.Waiting);
+
+
+            KickPlayers();
+            ClearMatchData();
+            ClearWorld();
+
+        }
+
+
+
+        [Server]
+        private void KickPlayers()
+        {
+            var connections = new List<NetworkConnectionToClient>(NetworkServer.connections.Values);
+
+            foreach (var con in connections)
+                con.Disconnect();
+        }
+
+        [Server]
+        private void ClearMatchData()
+        {
+            players.Clear();
+            alive.Clear();
+
+            aliveCount = 0;
+            winnerNetId = 0;
+            countdownEndTime = 0;
+            endedAt = 0;
+        }
+        [Server]
+        private void ClearWorld()
+        {
+            if (TrackSystem.Instance != null)
+                TrackSystem.Instance.Clear();
+        }
 
         [Server]
         private void SetState(MatchState state)

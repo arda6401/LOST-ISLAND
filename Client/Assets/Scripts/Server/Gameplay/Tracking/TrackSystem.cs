@@ -13,6 +13,7 @@ namespace LostIsland.Tracking
 
 
         private readonly Queue<TrackPoint> points = new Queue<TrackPoint>();
+        public void Clear() => points.Clear();
 
         public int Count => points.Count;
         public IEnumerable<TrackPoint> Points => points; // for debug
@@ -100,9 +101,9 @@ namespace LostIsland.Tracking
                         break;
                     }
                 }
-                if(hasNewerPoint) continue;
+                if (hasNewerPoint) continue;
 
-                
+
                 float dx = p.Position.x - center.x;
                 float dz = p.Position.z - center.z;
                 float sqr = dx * dx + dz * dz;
