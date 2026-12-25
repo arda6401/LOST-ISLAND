@@ -27,6 +27,7 @@ namespace LostIsland.Match
         public double CountdownEndTime => countdownEndTime;
         public uint WinnerNetId => winnerNetId;
         public int GetMinPlayer => settings.MinPlayer;
+        public IReadOnlyCollection<PlayerEntity> Alive => alive;
 
         public event Action<MatchState> StateChanged;
         public event Action<MatchState> ServerStateChanged;
