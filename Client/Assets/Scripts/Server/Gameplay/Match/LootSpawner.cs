@@ -14,7 +14,9 @@ namespace LostIsland.Match
         [SerializeField] private LootSpawnPoint[] points;
 
 
+
         private readonly List<GameObject> chests = new();
+        private readonly List<GameObject> worldItems = new();
         private MatchManager matchManager;
 
         public override void OnStartServer()
@@ -42,8 +44,8 @@ namespace LostIsland.Match
 
         private void OnMatchStateChanged(MatchState state)
         {
-            if (state == MatchState.InProgress)
-                SpawnAll();
+            if (state == MatchState.InProgress) SpawnAll();
+            else if (state == MatchState.Waiting) ClearAll();
         }
 
 
@@ -68,14 +70,15 @@ namespace LostIsland.Match
         [Server]
         private void ClearAll()
         {
-            foreach (var item in FindObjectsByType<WorldItem>(FindObjectsSortMode.None))
-                NetworkServer.Destroy(item.gameObject);
+            foreach (var item in worldItems)
+                NetworkServer.Destroy(item);
 
             foreach (var chest in chests)
                 if (chest != null) NetworkServer.Destroy(chest);
 
 
             chests.Clear();
+            worldItems.Clear();
         }
 
         [Server]
@@ -95,7 +98,8 @@ namespace LostIsland.Match
             if (definition == null) return;
 
             WorldItem item = WorldItem.SpawnWorldItem(definition.Id, 1, point.transform.position);
-            
+            worldItems.Add(item.gameObject);
+
         }
     }
 }
